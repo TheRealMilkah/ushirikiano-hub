@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -11,6 +10,7 @@ import {
 } from '@nestjs/common';
 
 import { Request } from 'express';
+import { PlatformRole } from '@prisma/client';
 
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
@@ -40,6 +40,7 @@ export class AuthController {
       user: {
         userId: string;
         email: string;
+        platformRole: PlatformRole;
       };
     },
   ) {

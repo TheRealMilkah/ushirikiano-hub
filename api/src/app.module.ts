@@ -9,6 +9,7 @@ import { OrganisationsModule } from './organisations/organisations.module';
 import { NeedsModule } from './needs/needs.module';
 import { OffersModule } from './offers/offers.module';
 import { PartnershipsModule } from './partnerships/partnerships.module';
+import { AdminModule } from './admin/admin.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -25,6 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     NeedsModule,
     OffersModule,
     PartnershipsModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

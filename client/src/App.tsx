@@ -1,4 +1,6 @@
+import { useState, type MouseEvent } from 'react'
 import './App.css'
+import AuthPage, { type AuthMode } from './AuthPage'
 
 const services = [
   {
@@ -51,8 +53,33 @@ const steps = [
 ]
 
 function App() {
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null)
+
+  function handleNavigation(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement
+    const anchor = target.closest('a')
+
+    if (!anchor) return
+
+    const href = anchor.getAttribute('href')
+
+    if (href === '#login' || href === '#register') {
+      event.preventDefault()
+      setAuthMode(href === '#register' ? 'register' : 'login')
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+  }
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" onClick={handleNavigation}>
+      {authMode ? (
+        <AuthPage
+          mode={authMode}
+          onModeChange={setAuthMode}
+          onBack={() => setAuthMode(null)}
+        />
+      ) : (
+        <>
       <header className="site-header">
         <a className="brand" href="#home" aria-label="Ushirikiano Hub home">
           <span className="brand-mark">U</span>
@@ -276,6 +303,8 @@ function App() {
         <p>Connecting organisations. Coordinating contributions. Creating progress.</p>
         <span className="footer-copy">© 2026 Ushirikiano Hub</span>
       </footer>
+        </>
+      )}
     </div>
   )
 }

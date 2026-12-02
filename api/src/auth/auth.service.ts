@@ -38,6 +38,7 @@ export class AuthService {
           firstName: true,
           lastName: true,
           email: true,
+          platformRole: true,
         },
       });
 
@@ -100,6 +101,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
+        platformRole: user.platformRole,
       },
     };
   }
