@@ -1,121 +1,282 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
+const services = [
+  {
+    number: '01',
+    icon: '◎',
+    title: 'Publish a need',
+    description:
+      'Tell other organisations what your community or organisation needs, from equipment and skills to funding and services.',
+    link: 'Share your needs',
+  },
+  {
+    number: '02',
+    icon: '↗',
+    title: 'Share an offer',
+    description:
+      'Make your available resources, expertise, services or support visible to organisations looking for partners.',
+    link: 'Publish an offer',
+  },
+  {
+    number: '03',
+    icon: '⌕',
+    title: 'Find partners',
+    description:
+      'Explore opportunities, discover organisations with shared interests and start meaningful partnerships.',
+    link: 'Explore partnerships',
+  },
+]
+
+const steps = [
+  {
+    number: '01',
+    title: 'Create your profile',
+    description: 'Introduce your organisation and the work you do.',
+  },
+  {
+    number: '02',
+    title: 'Share opportunities',
+    description: 'Publish your needs and the resources you can offer.',
+  },
+  {
+    number: '03',
+    title: 'Connect and collaborate',
+    description: 'Find a suitable partner and agree on a contribution.',
+  },
+  {
+    number: '04',
+    title: 'Track progress',
+    description: 'Keep partnership commitments and contributions visible.',
+  },
+]
+
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-shell">
+      <header className="site-header">
+        <a className="brand" href="#home" aria-label="Ushirikiano Hub home">
+          <span className="brand-mark">U</span>
+          <span className="brand-name">
+            Ushirikiano<span>Hub</span>
+          </span>
+        </a>
 
-      <div className="ticks"></div>
+        <nav className="main-nav" aria-label="Main navigation">
+          <a href="#home" className="nav-link active">Home</a>
+          <a href="#opportunities" className="nav-link">Opportunities</a>
+          <a href="#how-it-works" className="nav-link">How it works</a>
+          <a href="#about" className="nav-link">About</a>
+        </nav>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="header-actions">
+          <a href="#login" className="login-link">Log in</a>
+          <a href="#register" className="button button-small">Get started <span>→</span></a>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <a href="#register" className="mobile-start">Join us <span>→</span></a>
+      </header>
+
+      <main>
+        <section className="hero-section" id="home">
+          <div className="hero-content">
+            <div className="eyebrow">
+              <span className="eyebrow-dot"></span>
+              PARTNERSHIPS THAT CREATE PROGRESS
+            </div>
+
+            <h1>
+              Better connections.
+              <br />
+              <span>Greater impact.</span>
+            </h1>
+
+            <p className="hero-description">
+              A shared space for organisations to connect, exchange resources
+              and build partnerships that respond to real community needs.
+            </p>
+
+            <div className="hero-actions">
+              <a href="#register" className="button">
+                Join the platform <span>→</span>
+              </a>
+              <a href="#how-it-works" className="secondary-link">
+                Discover how it works <span>↗</span>
+              </a>
+            </div>
+
+            <div className="hero-note">
+              <span className="note-icon">✓</span>
+              Connecting organisations across communities in Kenya
+            </div>
+          </div>
+
+          <div className="hero-visual" aria-label="Illustration of connected organisations">
+            <div className="visual-orbit orbit-one"></div>
+            <div className="visual-orbit orbit-two"></div>
+
+            <div className="connection-line line-one"></div>
+            <div className="connection-line line-two"></div>
+            <div className="connection-line line-three"></div>
+            <div className="connection-line line-four"></div>
+
+            <div className="network-card network-main">
+              <div className="network-symbol">U</div>
+              <strong>Ushirikiano Hub</strong>
+              <span>One space. Shared progress.</span>
+            </div>
+
+            <div className="network-card network-school">
+              <span className="network-icon school-icon">▤</span>
+              <strong>Schools</strong>
+              <small>Community needs</small>
+            </div>
+
+            <div className="network-card network-business">
+              <span className="network-icon business-icon">▥</span>
+              <strong>Businesses</strong>
+              <small>Resources & skills</small>
+            </div>
+
+            <div className="network-card network-ngo">
+              <span className="network-icon ngo-icon">✳</span>
+              <strong>NGOs</strong>
+              <small>Programmes & support</small>
+            </div>
+
+            <div className="network-card network-partner">
+              <span className="network-icon partner-icon">⌘</span>
+              <strong>Partners</strong>
+              <small>Shared opportunities</small>
+            </div>
+
+            <div className="visual-caption">
+              <span className="caption-dot"></span>
+              Organisations working together
+            </div>
+          </div>
+        </section>
+
+        <section className="trust-strip" aria-label="Platform purpose">
+          <div>
+            <span className="trust-icon">↔</span>
+            <span>Connect organisations</span>
+          </div>
+          <div>
+            <span className="trust-icon">◎</span>
+            <span>Share available resources</span>
+          </div>
+          <div>
+            <span className="trust-icon">⌁</span>
+            <span>Coordinate contributions</span>
+          </div>
+          <div>
+            <span className="trust-icon">✓</span>
+            <span>Track partnership progress</span>
+          </div>
+        </section>
+
+        <section className="opportunities-section section-padding" id="opportunities">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">WHAT YOU CAN DO</div>
+              <h2>Turn opportunities into <span>partnerships.</span></h2>
+            </div>
+            <p>
+              Whether your organisation needs support or has resources to
+              contribute, Ushirikiano Hub helps you make the connection.
+            </p>
+          </div>
+
+          <div className="service-grid">
+            {services.map((service) => (
+              <article className="service-card" key={service.number}>
+                <div className="service-card-top">
+                  <span className="service-icon">{service.icon}</span>
+                  <span className="service-number">{service.number}</span>
+                </div>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <a href="#register" className="card-link">
+                  {service.link} <span>→</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="how-section section-padding" id="how-it-works">
+          <div className="how-intro">
+            <div className="eyebrow eyebrow-light">A SIMPLE PROCESS</div>
+            <h2>
+              From shared needs
+              <br />
+              to <span>shared progress.</span>
+            </h2>
+            <p>
+              Good partnerships begin with clear information and the right
+              connections. The platform gives organisations a common place
+              to coordinate.
+            </p>
+            <a href="#register" className="button button-light">
+              Start connecting <span>→</span>
+            </a>
+          </div>
+
+          <div className="process-list">
+            {steps.map((step) => (
+              <div className="process-step" key={step.number}>
+                <span className="process-number">{step.number}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </div>
+                <span className="process-arrow">↗</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="about-section section-padding" id="about">
+          <div className="about-label">
+            <span className="about-mark">U</span>
+            <span>OUR PURPOSE</span>
+          </div>
+          <div className="about-content">
+            <h2>
+              Collaboration works best when the right people can find each other.
+            </h2>
+            <p>
+              Ushirikiano Hub brings organisations, businesses, schools and
+              community groups into one shared space. It makes needs and
+              available resources easier to discover, helping organisations
+              coordinate contributions and follow partnership progress.
+            </p>
+          </div>
+        </section>
+
+        <section className="closing-section" id="register">
+          <div>
+            <div className="eyebrow eyebrow-light">YOUR NEXT PARTNERSHIP STARTS HERE</div>
+            <h2>Let’s make collaboration easier.</h2>
+            <p>Join a growing space for organisations ready to work together.</p>
+          </div>
+          <a href="#login" className="button button-yellow">
+            Get started <span>→</span>
+          </a>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <a className="brand footer-brand" href="#home">
+          <span className="brand-mark">U</span>
+          <span className="brand-name">
+            Ushirikiano<span>Hub</span>
+          </span>
+        </a>
+        <p>Connecting organisations. Coordinating contributions. Creating progress.</p>
+        <span className="footer-copy">© 2026 Ushirikiano Hub</span>
+      </footer>
+    </div>
   )
 }
 
