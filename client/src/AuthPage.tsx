@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import './AuthPage.css'
+import AdminDashboard from './AdminDashboard'
 
 export type AuthMode = 'login' | 'register'
 
@@ -9,6 +10,7 @@ type User = {
   firstName: string
   lastName: string
   email: string
+  platformRole?: 'USER' | 'ADMIN'
 }
 
 type Organisation = {
@@ -82,6 +84,7 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
     () => localStorage.getItem(TOKEN_KEY),
   )
   const [user, setUser] = useState<User | null>(getSavedUser)
+  const [showAdmin, setShowAdmin] = useState(false)
   const [organisations, setOrganisations] = useState<Organisation[]>([])
   const [loadingOrganisations] = useState(false)
   const [view, setView] = useState<'account' | 'form' | 'created'>('account')
@@ -118,6 +121,7 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
             firstName: current?.firstName ?? '',
             lastName: current?.lastName ?? '',
             email: profile.email,
+            platformRole: profile.platformRole ?? current?.platformRole ?? 'USER',
           }
           localStorage.setItem(USER_KEY, JSON.stringify(updatedUser))
           return updatedUser
@@ -300,6 +304,16 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
     )
   }
 
+  if (token && user && showAdmin && user.platformRole === 'ADMIN') {
+    return (
+      <AdminDashboard
+        token={token}
+        onBack={() => setShowAdmin(false)}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
   if (token && user) {
     return (
       <main className="auth-page">
@@ -322,6 +336,16 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
                 Your Ushirikiano Hub account is ready.
               </p>
               <p className="auth-account-email">{user.email}</p>
+
+              {user.platformRole === 'ADMIN' && (
+                <button
+                  className="auth-submit admin-entry"
+                  type="button"
+                  onClick={() => setShowAdmin(true)}
+                >
+                  Open administrator dashboard <span>→</span>
+                </button>
+              )}
 
               <div className="organisation-list">
                 <h2>Your organisation profiles</h2>
