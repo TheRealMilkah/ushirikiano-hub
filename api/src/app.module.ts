@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { OrganisationsModule } from './organisations/organisations.module';
 import { NeedsModule } from './needs/needs.module';
+import { OffersModule } from './offers/offers.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -21,6 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     OrganisationsModule,
     NeedsModule,
+    OffersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
