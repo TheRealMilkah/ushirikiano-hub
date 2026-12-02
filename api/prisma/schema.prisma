@@ -19,6 +19,14 @@ enum OrganisationType {
   COMPANY
   SCHOOL
   COMMUNITY_ORGANISATION
+  FOUNDATION
+  MULTILATERAL
+  BILATERAL
+  DEVELOPMENT_AGENCY
+  DEVELOPMENT_CONTRACTOR
+  UNIVERSITY
+  RESEARCH_INSTITUTION
+  IMPACT_INVESTOR
   OTHER
 }
 
@@ -107,6 +115,8 @@ model Organisation {
   country            String   @default("Kenya")
   county             String?
   verificationStatus OrganisationVerificationStatus @default(UNVERIFIED)
+  isDirectoryListed  Boolean  @default(false)
+  sourceUrl          String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 

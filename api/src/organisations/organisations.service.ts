@@ -2,17 +2,158 @@ import {
   Injectable,
   ForbiddenException,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 
-import { OrganisationRole } from '@prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+import {
+  OrganisationRole,
+  OrganisationType,
+  Prisma,
+} from '@prisma/client';
 
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrganisationDto } from './dto/create-organisation.dto';
 import { UpdateOrganisationDto } from './dto/update-organisation.dto';
+
+type DirectoryQuery = {
+  search?: string;
+  type?: string;
+  country?: string;
+  page?: string;
+  limit?: string;
+};
 
 @Injectable()
 export class OrganisationsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findDirectory(query: DirectoryQuery) {
+    const page = this.parsePositiveInteger(query.page, 1, 'page');
+    const limit = this.parsePositiveInteger(query.limit, 12, 'limit');
+
+    if (limit > 50) {
+      throw new BadRequestException('The maximum page size is 50.');
+    }
+
+    const where: Prisma.OrganisationWhereInput = {
+      isDirectoryListed: true,
+    };
+
+    const search = query.search?.trim();
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    if (query.type?.trim()) {
+      const type = query.type.trim().toUpperCase();
+
+      if (!Object.values(OrganisationType).includes(type as OrganisationType)) {
+        throw new BadRequestException('Invalid organisation type.');
+      }
+
+      where.type = type as OrganisationType;
+    }
+
+    if (query.country?.trim()) {
+      where.country = {
+        equals: query.country.trim(),
+        mode: 'insensitive',
+      };
+    }
+
+    const [organisations, total] = await this.prisma.$transaction([
+      this.prisma.organisation.findMany({
+        where,
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          description: true,
+          website: true,
+          country: true,
+          county: true,
+          verificationStatus: true,
+          sourceUrl: true,
+          _count: {
+            select: { members: true },
+          },
+        },
+        orderBy: { name: 'asc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.organisation.count({ where }),
+    ]);
+
+    return {
+      data: organisations.map(({ _count, ...organisation }) => ({
+        ...organisation,
+        isClaimed: _count.members > 0,
+      })),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async findDirectoryProfile(organisationId: string) {
+    const organisation = await this.prisma.organisation.findFirst({
+      where: {
+        id: organisationId,
+        isDirectoryListed: true,
+      },
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        description: true,
+        website: true,
+        country: true,
+        county: true,
+        verificationStatus: true,
+        sourceUrl: true,
+        createdAt: true,
+        _count: {
+          select: { members: true },
+        },
+      },
+    });
+
+    if (!organisation) {
+      throw new NotFoundException('Directory organisation not found.');
+    }
+
+    const { _count, ...profile } = organisation;
+
+    return {
+      ...profile,
+      isClaimed: _count.members > 0,
+    };
+  }
+
+  private parsePositiveInteger(
+    value: string | undefined,
+    defaultValue: number,
+    field: string,
+  ): number {
+    if (value === undefined || value.trim() === '') {
+      return defaultValue;
+    }
+
+    const parsed = Number(value);
+
+    if (!Number.isSafeInteger(parsed) || parsed < 1) {
+      throw new BadRequestException(`${field} must be a positive integer.`);
+    }
+
+    return parsed;
+  }
 
   async create(userId: string, dto: CreateOrganisationDto) {
     return this.prisma.organisation.create({
@@ -47,12 +188,8 @@ export class OrganisationsService {
   async findAll(userId: string) {
     const memberships = await this.prisma.organisationMember.findMany({
       where: { userId },
-      include: {
-        organisation: true,
-      },
-      orderBy: {
-        joinedAt: 'desc',
-      },
+      include: { organisation: true },
+      orderBy: { joinedAt: 'desc' },
     });
 
     return memberships.map((membership) => ({
@@ -70,9 +207,7 @@ export class OrganisationsService {
           userId,
         },
       },
-      include: {
-        organisation: true,
-      },
+      include: { organisation: true },
     });
 
     if (!membership) {
