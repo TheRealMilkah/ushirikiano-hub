@@ -44,18 +44,51 @@ enum DocumentReviewStatus {
   REJECTED
 }
 
-model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  email     String   @unique
-  passwordHash String
-  firstName String
-  lastName  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum NeedStatus {
+  ACTIVE
+  PARTIALLY_FULFILLED
+  FULFILLED
+  EXPIRED
+  CANCELLED
+}
 
-  memberships                    OrganisationMember[]
-  uploadedVerificationDocuments  VerificationDocument[] @relation("DocumentUploader")
-  reviewedVerificationDocuments  VerificationDocument[] @relation("DocumentReviewer")
+enum OfferStatus {
+  ACTIVE
+  PARTIALLY_USED
+  FULLY_USED
+  EXPIRED
+  CANCELLED
+}
+
+enum PartnershipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum FulfilmentStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships                   OrganisationMember[]
+  uploadedVerificationDocuments VerificationDocument[] @relation("DocumentUploader")
+  reviewedVerificationDocuments VerificationDocument[] @relation("DocumentReviewer")
+  requestedPartnerships         Partnership[] @relation("PartnershipRequester")
+  recordedFulfilments           PartnershipFulfilment[] @relation("FulfilmentRecorder")
+  confirmedFulfilments          PartnershipFulfilment[] @relation("FulfilmentConfirmer")
 }
 
 model Organisation {
@@ -72,8 +105,11 @@ model Organisation {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  members              OrganisationMember[]
+  members               OrganisationMember[]
   verificationDocuments VerificationDocument[]
+  needs                 Need[]
+  offers                Offer[]
+  initiatedPartnerships Partnership[] @relation("PartnershipInitiator")
 
   @@index([type])
   @@index([verificationStatus])
@@ -95,18 +131,18 @@ model OrganisationMember {
 }
 
 model VerificationDocument {
-  id             String                 @id @default(uuid()) @db.Uuid
-  organisationId String                 @db.Uuid
-  uploadedById   String                 @db.Uuid
-  reviewedById   String?                @db.Uuid
+  id             String                   @id @default(uuid()) @db.Uuid
+  organisationId String                   @db.Uuid
+  uploadedById   String                   @db.Uuid
+  reviewedById   String?                  @db.Uuid
   documentType   VerificationDocumentType
   fileName       String
-  storagePath    String                 @unique
+  storagePath    String                   @unique
   mimeType       String
   fileSizeBytes  Int
-  reviewStatus   DocumentReviewStatus   @default(PENDING)
-  reviewNotes    String?                @db.Text
-  uploadedAt     DateTime               @default(now())
+  reviewStatus   DocumentReviewStatus     @default(PENDING)
+  reviewNotes    String?                  @db.Text
+  uploadedAt     DateTime                 @default(now())
   reviewedAt     DateTime?
 
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
@@ -114,4 +150,89 @@ model VerificationDocument {
   reviewer     User?        @relation("DocumentReviewer", fields: [reviewedById], references: [id])
 
   @@index([organisationId, reviewStatus])
+}
+
+model Need {
+  id             String     @id @default(uuid()) @db.Uuid
+  organisationId String     @db.Uuid
+  title          String
+  description    String     @db.Text
+  category       String
+  quantity       Decimal    @db.Decimal(14, 2)
+  unit           String
+  status         NeedStatus @default(ACTIVE)
+  expiresAt      DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  partnerships Partnership[]
+
+  @@index([organisationId, status])
+  @@index([status, category])
+  @@index([expiresAt])
+}
+
+model Offer {
+  id             String      @id @default(uuid()) @db.Uuid
+  organisationId String      @db.Uuid
+  title          String
+  description    String      @db.Text
+  category       String
+  quantity       Decimal     @db.Decimal(14, 2)
+  unit           String
+  status         OfferStatus @default(ACTIVE)
+  expiresAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  partnerships Partnership[]
+
+  @@index([organisationId, status])
+  @@index([status, category])
+  @@index([expiresAt])
+}
+
+model Partnership {
+  id                        String            @id @default(uuid()) @db.Uuid
+  needId                    String            @db.Uuid
+  offerId                   String            @db.Uuid
+  requestedById             String            @db.Uuid
+  requestedByOrganisationId String            @db.Uuid
+  agreedQuantity            Decimal           @db.Decimal(14, 2)
+  message                   String?           @db.Text
+  status                    PartnershipStatus @default(PENDING)
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+  respondedAt               DateTime?
+
+  need                    Need         @relation(fields: [needId], references: [id], onDelete: Restrict)
+  offer                   Offer        @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  requestedBy             User         @relation("PartnershipRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  requestedByOrganisation Organisation @relation("PartnershipInitiator", fields: [requestedByOrganisationId], references: [id], onDelete: Restrict)
+  fulfilments             PartnershipFulfilment[]
+
+  @@unique([needId, offerId])
+  @@index([needId, status])
+  @@index([offerId, status])
+  @@index([requestedByOrganisationId])
+}
+
+model PartnershipFulfilment {
+  id              String           @id @default(uuid()) @db.Uuid
+  partnershipId   String           @db.Uuid
+  recordedById    String           @db.Uuid
+  confirmedById   String?          @db.Uuid
+  quantity        Decimal          @db.Decimal(14, 2)
+  status          FulfilmentStatus @default(PENDING)
+  notes           String?          @db.Text
+  createdAt       DateTime         @default(now())
+  confirmedAt     DateTime?
+
+  partnership Partnership @relation(fields: [partnershipId], references: [id], onDelete: Restrict)
+  recorder    User        @relation("FulfilmentRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  confirmer   User?       @relation("FulfilmentConfirmer", fields: [confirmedById], references: [id], onDelete: Restrict)
+
+  @@index([partnershipId, status])
 }
