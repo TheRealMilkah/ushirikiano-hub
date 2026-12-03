@@ -37,7 +37,7 @@ These sample organisations and listings are **demonstration data only**. They do
 
 ## Technology Stack
 
-| Layer | Technologies |
+|Layer | Technologies |
 |---|---|
 | Frontend | React 19, TypeScript, Vite 8 |
 | Styling | CSS |
