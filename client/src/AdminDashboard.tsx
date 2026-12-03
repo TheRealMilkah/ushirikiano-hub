@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import './AdminDashboard.css'
 
 type DashboardData = {
@@ -65,11 +65,309 @@ function formatDate(value: string) {
   }).format(new Date(value))
 }
 
+
+
+type ManagedResource = {
+  id: string
+  title: string
+  summary: string
+  description: string
+  type: string
+  category: string
+  publisher: string
+  country?: string | null
+  publicationDate?: string | null
+  sourceUrl?: string | null
+  resourceUrl: string
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
+}
+
+type ResourceForm = {
+  title: string
+  summary: string
+  description: string
+  type: string
+  category: string
+  publisher: string
+  country: string
+  publicationDate: string
+  sourceUrl: string
+  resourceUrl: string
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
+}
+
+const emptyResourceForm: ResourceForm = {
+  title: '',
+  summary: '',
+  description: '',
+  type: 'REPORT',
+  category: '',
+  publisher: '',
+  country: '',
+  publicationDate: '',
+  sourceUrl: '',
+  resourceUrl: '',
+  status: 'DRAFT',
+}
+
+function AdminResourceManagement({ token }: { token: string }) {
+  const [resources, setResources] = useState<ManagedResource[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [form, setForm] = useState<ResourceForm>(emptyResourceForm)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  }
+
+  const loadResources = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const response = await fetch('/api/admin/resources', { headers })
+      if (!response.ok) throw new Error('Unable to load resources.')
+      const result = await response.json()
+      setResources(Array.isArray(result) ? result : result.data ?? [])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load resources.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void loadResources()
+  }, [])
+
+  const updateForm = (field: keyof ResourceForm, value: string) => {
+    setForm((current) => ({ ...current, [field]: value }))
+  }
+
+  const saveResource = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setMessage('')
+
+    try {
+      const url = editingId
+        ? `/api/admin/resources/${editingId}`
+        : '/api/admin/resources'
+
+      const response = await fetch(url, {
+        method: editingId ? 'PATCH' : 'POST',
+        headers,
+        body: JSON.stringify({
+          ...form,
+          country: form.country || undefined,
+          publicationDate: form.publicationDate || undefined,
+          sourceUrl: form.sourceUrl || undefined,
+        }),
+      })
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}))
+        throw new Error(result.message || 'Unable to save resource.')
+      }
+
+      setMessage(editingId ? 'Resource updated successfully.' : 'Resource created successfully.')
+      setForm(emptyResourceForm)
+      setEditingId(null)
+      await loadResources()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save resource.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const editResource = (resource: ManagedResource) => {
+    setEditingId(resource.id)
+    setForm({
+      title: resource.title,
+      summary: resource.summary,
+      description: resource.description,
+      type: resource.type,
+      category: resource.category,
+      publisher: resource.publisher,
+      country: resource.country ?? '',
+      publicationDate: resource.publicationDate
+        ? resource.publicationDate.slice(0, 10)
+        : '',
+      sourceUrl: resource.sourceUrl ?? '',
+      resourceUrl: resource.resourceUrl,
+      status: resource.status,
+    })
+    setMessage('')
+    setError('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const changeStatus = async (
+    resource: ManagedResource,
+    status: 'PUBLISHED' | 'ARCHIVED',
+  ) => {
+    setError('')
+    setMessage('')
+    try {
+      const response = await fetch(`/api/admin/resources/${resource.id}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status }),
+      })
+      if (!response.ok) throw new Error('Unable to update resource status.')
+      setMessage(`Resource ${status.toLowerCase()} successfully.`)
+      await loadResources()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update resource.')
+    }
+  }
+
+  return (
+    <section className="admin-resources">
+      <div className="admin-section-heading">
+        <div>
+          <h2>Resource Management</h2>
+          <p>Create, edit, publish, and archive resources in the Resource Centre.</p>
+        </div>
+        <span className="admin-resource-count">{resources.length} resources</span>
+      </div>
+
+      {error && <div className="admin-resource-alert error">{error}</div>}
+      {message && <div className="admin-resource-alert success">{message}</div>}
+
+      <form className="admin-resource-form" onSubmit={saveResource}>
+        <div className="admin-resource-form-heading">
+          <h3>{editingId ? 'Edit Resource' : 'Add a Resource'}</h3>
+          {editingId && (
+            <button
+              type="button"
+              className="admin-resource-cancel"
+              onClick={() => {
+                setEditingId(null)
+                setForm(emptyResourceForm)
+              }}
+            >
+              Cancel editing
+            </button>
+          )}
+        </div>
+
+        <div className="admin-resource-fields">
+          <label>
+            Resource title *
+            <input required value={form.title} onChange={(e) => updateForm('title', e.target.value)} />
+          </label>
+          <label>
+            Resource type *
+            <select value={form.type} onChange={(e) => updateForm('type', e.target.value)}>
+              <option value="REPORT">Report</option>
+              <option value="TOOLKIT">Toolkit</option>
+              <option value="RESEARCH">Research</option>
+              <option value="DONOR_PROFILE">Donor Profile</option>
+              <option value="FUNDING_GUIDE">Funding Guide</option>
+              <option value="TEMPLATE">Template</option>
+            </select>
+          </label>
+          <label>
+            Category *
+            <input required value={form.category} onChange={(e) => updateForm('category', e.target.value)} />
+          </label>
+          <label>
+            Publisher *
+            <input required value={form.publisher} onChange={(e) => updateForm('publisher', e.target.value)} />
+          </label>
+          <label>
+            Country
+            <input value={form.country} onChange={(e) => updateForm('country', e.target.value)} />
+          </label>
+          <label>
+            Publication date
+            <input type="date" value={form.publicationDate} onChange={(e) => updateForm('publicationDate', e.target.value)} />
+          </label>
+          <label className="admin-resource-full">
+            Summary *
+            <textarea required rows={2} value={form.summary} onChange={(e) => updateForm('summary', e.target.value)} />
+          </label>
+          <label className="admin-resource-full">
+            Description *
+            <textarea required rows={4} value={form.description} onChange={(e) => updateForm('description', e.target.value)} />
+          </label>
+          <label>
+            Resource URL *
+            <input required type="url" value={form.resourceUrl} onChange={(e) => updateForm('resourceUrl', e.target.value)} placeholder="https://" />
+          </label>
+          <label>
+            Publisher source URL
+            <input type="url" value={form.sourceUrl} onChange={(e) => updateForm('sourceUrl', e.target.value)} placeholder="https://" />
+          </label>
+          <label>
+            Publication status
+            <select value={form.status} onChange={(e) => updateForm('status', e.target.value)}>
+              <option value="DRAFT">Draft</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+          </label>
+        </div>
+
+        <button className="admin-resource-submit" type="submit" disabled={saving}>
+          {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Resource'}
+        </button>
+      </form>
+
+      <div className="admin-resource-list-heading">
+        <h3>Existing Resources</h3>
+      </div>
+
+      {loading ? (
+        <p>Loading resources...</p>
+      ) : resources.length === 0 ? (
+        <p className="admin-resource-empty">No resources have been added yet.</p>
+      ) : (
+        <div className="admin-resource-list">
+          {resources.map((resource) => (
+            <article className="admin-resource-item" key={resource.id}>
+              <div className="admin-resource-item-main">
+                <div className="admin-resource-item-title">
+                  <h4>{resource.title}</h4>
+                  <span className={`admin-resource-status ${resource.status.toLowerCase()}`}>
+                    {resource.status}
+                  </span>
+                </div>
+                <p>{resource.summary}</p>
+                <small>{resource.type.replaceAll('_', ' ')} · {resource.publisher} · {resource.category}</small>
+              </div>
+              <div className="admin-resource-actions">
+                <button type="button" onClick={() => editResource(resource)}>Edit</button>
+                {resource.status !== 'PUBLISHED' && (
+                  <button type="button" onClick={() => void changeStatus(resource, 'PUBLISHED')}>
+                    Publish
+                  </button>
+                )}
+                {resource.status === 'PUBLISHED' && (
+                  <button type="button" onClick={() => void changeStatus(resource, 'ARCHIVED')}>
+                    Archive
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims'>('dashboard')
+  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources'>('dashboard')
   const [claims, setClaims] = useState<OrganisationClaim[]>([])
   const [claimsLoading, setClaimsLoading] = useState(false)
   const [claimsError, setClaimsError] = useState('')
@@ -209,6 +507,14 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <span>▤</span> Organisations
             <small>Claims</small>
           </button>
+          <button
+            className={`admin-side-link ${activeSection === 'resources' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setActiveSection('resources')}
+          >
+            <span>▧</span> Resources
+            <small>Library</small>
+          </button>
           <div className="admin-side-link disabled">
             <span>⇄</span> Partnerships
             <small>Coming next</small>
@@ -249,6 +555,8 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
 
           {loading && !data ? (
             <div className="admin-loading">Loading platform information...</div>
+          ) : activeSection === 'resources' ? (
+            <AdminResourceManagement token={token} />
           ) : activeSection === 'claims' ? (
             <section className="admin-claims-section">
               <div className="admin-section-heading">

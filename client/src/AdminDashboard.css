@@ -730,3 +730,256 @@
     flex-direction: column;
   }
 }
+
+/* Admin Resource Management */
+.admin-resources {
+  width: 100%;
+  color: #051C2C;
+}
+
+.admin-section-heading,
+.admin-resource-form-heading,
+.admin-resource-list-heading,
+.admin-resource-item-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-section-heading {
+  margin-bottom: 24px;
+}
+
+.admin-section-heading h2,
+.admin-resource-form h3,
+.admin-resource-list-heading h3 {
+  margin: 0 0 6px;
+  color: #051C2C;
+}
+
+.admin-section-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.admin-resource-count {
+  background: #e8f4f8;
+  color: #0A2A44;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-resource-form {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+}
+
+.admin-resource-form-heading {
+  margin-bottom: 20px;
+}
+
+.admin-resource-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-resource-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-resource-fields input,
+.admin-resource-fields select,
+.admin-resource-fields textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 11px 12px;
+  background: #ffffff;
+  color: #051C2C;
+  font: inherit;
+  font-weight: 400;
+}
+
+.admin-resource-fields input:focus,
+.admin-resource-fields select:focus,
+.admin-resource-fields textarea:focus {
+  outline: 2px solid #00A19A;
+  border-color: #00A19A;
+}
+
+.admin-resource-full {
+  grid-column: 1 / -1;
+}
+
+.admin-resource-submit,
+.admin-resource-actions button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 16px;
+  background: #00A19A;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-resource-submit {
+  margin-top: 20px;
+}
+
+.admin-resource-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-resource-cancel {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+}
+
+.admin-resource-list-heading {
+  margin-bottom: 16px;
+}
+
+.admin-resource-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-resource-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #dce5eb;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.admin-resource-item-main {
+  min-width: 0;
+}
+
+.admin-resource-item-title {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.admin-resource-item h4 {
+  margin: 0;
+  color: #051C2C;
+  font-size: 15px;
+}
+
+.admin-resource-item p {
+  margin: 8px 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.admin-resource-item small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.admin-resource-status {
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-resource-status.draft {
+  background: #fff4cc;
+  color: #805b00;
+}
+
+.admin-resource-status.published {
+  background: #d9f5ed;
+  color: #08745c;
+}
+
+.admin-resource-status.archived {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.admin-resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-resource-actions button {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.admin-resource-alert {
+  padding: 12px 15px;
+  border-radius: 7px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.admin-resource-alert.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.admin-resource-alert.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.admin-resource-empty {
+  padding: 24px;
+  text-align: center;
+  color: #64748b;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+}
+
+@media (max-width: 700px) {
+  .admin-resource-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-resource-full {
+    grid-column: auto;
+  }
+
+  .admin-resource-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-resource-actions {
+    width: 100%;
+  }
+
+  .admin-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
