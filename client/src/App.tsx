@@ -3,6 +3,7 @@ import './App.css'
 import AuthPage, { type AuthMode } from './AuthPage'
 import OrganisationDirectory from './OrganisationDirectory'
 import FundingOpportunities from './FundingOpportunities'
+import Tenders from './Tenders'
 
 const services = [
   {
@@ -58,6 +59,7 @@ function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   const [showDirectory, setShowDirectory] = useState(false)
   const [showFunding, setShowFunding] = useState(false)
+  const [showTenders, setShowTenders] = useState(false)
 
   function handleNavigation(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement
@@ -66,6 +68,41 @@ function App() {
     if (!anchor) return
 
     const href = anchor.getAttribute('href')
+
+    if (href === '#tenders') {
+      event.preventDefault()
+      setShowTenders(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+
+    if (href === '#tenders') {
+      event.preventDefault()
+      setShowTenders(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+
+    if (href === '#tenders') {
+      event.preventDefault()
+      setShowTenders(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+
+    if (href === '#tenders') {
+      event.preventDefault()
+      setShowTenders(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+
+    if (href === '#tenders') {
+      event.preventDefault()
+      setShowTenders(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
 
     if (href === '#funding') {
       event.preventDefault()
@@ -100,6 +137,8 @@ function App() {
         <OrganisationDirectory onBack={() => setShowDirectory(false)} />
       ) : showFunding ? (
         <FundingOpportunities onBack={() => setShowFunding(false)} />
+      ) : showTenders ? (
+        <Tenders onBack={() => setShowTenders(false)} />
       ) : (
         <>
       <header className="site-header">
@@ -114,6 +153,11 @@ function App() {
           <a href="#home" className="nav-link active">Home</a>
           <a href="#directory" className="nav-link">Organisations</a>
           <a href="#funding" className="nav-link">Opportunities</a>
+          <a href="#tenders" className="nav-link">Tenders</a>
+          <a href="#tenders" className="nav-link">Tenders</a>
+          <a href="#tenders" className="nav-link">Tenders</a>
+          <a href="#tenders" className="nav-link">Tenders</a>
+          <a href="#tenders" className="nav-link">Tenders</a>
           <a href="#how-it-works" className="nav-link">How it works</a>
           <a href="#about" className="nav-link">About</a>
         </nav>

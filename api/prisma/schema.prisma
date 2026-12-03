@@ -134,6 +134,7 @@ model Organisation {
   offers                Offer[]
   initiatedPartnerships Partnership[] @relation("PartnershipInitiator")
   fundingOpportunities FundingOpportunity[]
+  tenders             Tender[]
 
   @@index([type])
   @@index([verificationStatus])
@@ -281,6 +282,43 @@ model FundingOpportunity {
   status         FundingOpportunityStatus  @default(DRAFT)
   createdAt      DateTime                  @default(now())
   updatedAt      DateTime                  @updatedAt
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@index([status, deadline])
+  @@index([organisationId, status])
+  @@index([category])
+  @@index([country])
+}
+
+enum TenderStatus {
+  DRAFT
+  UPCOMING
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+model Tender {
+  id                 String       @id @default(uuid()) @db.Uuid
+  organisationId     String       @db.Uuid
+  title              String
+  description        String       @db.Text
+  category           String
+  procurementType    String
+  referenceNumber    String?
+  country            String?
+  eligibility        String?      @db.Text
+  estimatedValue     Decimal?     @db.Decimal(16, 2)
+  currency           String       @default("USD")
+  issueDate          DateTime?
+  deadline           DateTime?
+  documentUrl        String?
+  submissionUrl      String?
+  contactInstructions String?     @db.Text
+  status             TenderStatus @default(DRAFT)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
 
