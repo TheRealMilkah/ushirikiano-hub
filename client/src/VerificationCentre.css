@@ -1,0 +1,222 @@
+.verification-centre {
+  display: grid;
+  gap: 22px;
+  color: #051c2c;
+}
+
+.verification-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.verification-eyebrow {
+  color: #008d87;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.verification-heading h2 {
+  margin: 7px 0;
+  color: #051c2c;
+  font-size: 27px;
+}
+
+.verification-heading p,
+.verification-card > p {
+  color: #617383;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.verification-heading button,
+.verification-card form button {
+  border: 0;
+  border-radius: 7px;
+  background: #008f89;
+  color: white;
+  padding: 11px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.verification-heading button:disabled,
+.verification-card form button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.verification-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.verification-card {
+  background: #fff;
+  border: 1px solid #dce6ec;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 5px 18px rgba(5, 28, 44, .04);
+  min-width: 0;
+}
+
+.verification-card h3 {
+  color: #051c2c;
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.verification-card h4 {
+  color: #0a2a44;
+  margin: 22px 0 10px;
+}
+
+.verification-card form {
+  display: grid;
+  gap: 9px;
+}
+
+.verification-card form label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #29465b;
+  margin-top: 5px;
+}
+
+.verification-card form input,
+.verification-card form select,
+.verification-card form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #ccd9e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #051c2c;
+  padding: 11px 12px;
+  font: inherit;
+}
+
+.verification-card form textarea {
+  resize: vertical;
+}
+
+.verification-card form small,
+.verification-privacy-note {
+  color: #718391;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.verification-card form button {
+  margin-top: 10px;
+}
+
+.verification-privacy-note {
+  margin: 14px 0 0 !important;
+}
+
+.verification-submissions {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.verification-record {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #e7edf1;
+}
+
+.verification-record > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.verification-record strong {
+  color: #0a2a44;
+  overflow-wrap: anywhere;
+}
+
+.verification-record span {
+  color: #718391;
+  font-size: 12px;
+}
+
+.verification-record p {
+  color: #52697a;
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
+.verification-status {
+  flex-shrink: 0;
+  border-radius: 20px;
+  padding: 6px 10px;
+  background: #edf2f5;
+  color: #40596a !important;
+  font-size: 11px !important;
+  font-weight: 800;
+}
+
+.verification-status.status-approved {
+  background: #e2f5ed;
+  color: #16764e !important;
+}
+
+.verification-status.status-rejected {
+  background: #fce9e9;
+  color: #a32e35 !important;
+}
+
+.verification-status.status-requested_info {
+  background: #fff3d7;
+  color: #865b00 !important;
+}
+
+.verification-empty {
+  color: #718391;
+  font-size: 13px;
+  padding: 12px 0;
+}
+
+.verification-alert {
+  border-radius: 8px;
+  padding: 12px 15px;
+  font-size: 13px;
+}
+
+.verification-error {
+  background: #fff0f0;
+  color: #a32e35;
+}
+
+.verification-success {
+  background: #e8f7f0;
+  color: #16764e;
+}
+
+@media (max-width: 800px) {
+  .verification-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .verification-heading {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .verification-card {
+    padding: 16px;
+  }
+
+  .verification-record {
+    flex-direction: column;
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './UserDashboard.css'
+import VerificationCentre from './VerificationCentre'
 
 type DashboardData = {
   user: {
@@ -169,6 +170,10 @@ function UserDashboard({ token, onBack, onLogout }: Props) {
             <strong>{value}</strong>
           </article>
         ))}
+      </section>
+
+      <section className="dashboard-panel" style={{ marginBottom: 24 }}>
+        <VerificationCentre token={token} />
       </section>
 
       <section className="dashboard-main-grid">

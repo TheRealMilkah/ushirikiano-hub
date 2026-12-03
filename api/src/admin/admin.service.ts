@@ -174,6 +174,86 @@ export class AdminService {
   }
 
 
+  async getVerificationDocuments() {
+    return this.prisma.verificationDocument.findMany({
+      select: {
+        id: true,
+        organisationId: true,
+        documentType: true,
+        fileName: true,
+        mimeType: true,
+        fileSizeBytes: true,
+        reviewStatus: true,
+        reviewNotes: true,
+        uploadedAt: true,
+        reviewedAt: true,
+        organisation: {
+          select: { id: true, name: true, country: true },
+        },
+        uploader: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
+      orderBy: { uploadedAt: 'desc' },
+    });
+  }
+
+  async reviewVerificationDocument(
+    documentId: string,
+    adminUserId: string,
+    decision: 'APPROVED' | 'REJECTED' | 'REQUESTED_INFO',
+    reviewNotes?: string,
+  ) {
+    const document = await this.prisma.verificationDocument.findUnique({
+      where: { id: documentId },
+    });
+
+    if (!document) {
+      throw new NotFoundException('Verification document not found.');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.verificationDocument.update({
+        where: { id: documentId },
+        data: {
+          reviewStatus: decision,
+          reviewNotes: reviewNotes?.trim() || null,
+          reviewedById: adminUserId,
+          reviewedAt: new Date(),
+        },
+        select: {
+          id: true,
+          organisationId: true,
+          documentType: true,
+          fileName: true,
+          reviewStatus: true,
+          reviewNotes: true,
+          reviewedAt: true,
+        },
+      });
+
+
+      return updated;
+    });
+  }
+
+  async downloadVerificationDocument(documentId: string) {
+    const document = await this.prisma.verificationDocument.findUnique({
+      where: { id: documentId },
+      select: {
+        fileName: true,
+        mimeType: true,
+        fileData: true,
+      },
+    });
+
+    if (!document || !document.fileData) {
+      throw new NotFoundException('Verification file not found.');
+    }
+
+    return document;
+  }
+
   async getUsers(
     search?: string,
     role?: 'USER' | 'ADMIN',

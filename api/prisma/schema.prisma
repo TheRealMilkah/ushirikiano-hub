@@ -60,6 +60,7 @@ enum DocumentReviewStatus {
   PENDING
   APPROVED
   REJECTED
+  REQUESTED_INFO
 }
 
 enum NeedStatus {
@@ -172,6 +173,7 @@ model VerificationDocument {
   documentType   VerificationDocumentType
   fileName       String
   storagePath    String                   @unique
+  fileData       Bytes?
   mimeType       String
   fileSizeBytes  Int
   reviewStatus   DocumentReviewStatus     @default(PENDING)

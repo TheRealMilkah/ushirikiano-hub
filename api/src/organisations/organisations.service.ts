@@ -10,9 +10,11 @@ import {
   OrganisationRole,
   OrganisationType,
   OrganisationClaimStatus,
+  VerificationDocumentType,
   Prisma,
 } from '@prisma/client';
 
+import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrganisationDto } from './dto/create-organisation.dto';
 import { UpdateOrganisationDto } from './dto/update-organisation.dto';
@@ -330,6 +332,108 @@ export class OrganisationsService {
       message: 'Your organisation claim has been submitted for review.',
       claim,
     };
+  }
+
+  async uploadVerificationDocument(
+    userId: string,
+    organisationId: string,
+    dto: import('./dto/upload-verification-document.dto').UploadVerificationDocumentDto,
+  ) {
+    const organisation = await this.prisma.organisation.findUnique({
+      where: { id: organisationId },
+      select: { id: true },
+    });
+
+    if (!organisation) {
+      throw new NotFoundException('Organisation not found.');
+    }
+
+    const membership = await this.prisma.organisationMember.findUnique({
+      where: {
+        organisationId_userId: { organisationId, userId },
+      },
+    });
+
+    const claim = await this.prisma.organisationClaimRequest.findUnique({
+      where: {
+        organisationId_userId: { organisationId, userId },
+      },
+    });
+
+    if (!membership && (!claim || claim.status !== OrganisationClaimStatus.PENDING)) {
+      throw new ForbiddenException(
+        'Submit an organisation claim or obtain organisation access before uploading documents.',
+      );
+    }
+
+    const fileBuffer = Buffer.from(dto.fileData, 'base64');
+
+    if (!fileBuffer.length || fileBuffer.length > 5 * 1024 * 1024) {
+      throw new BadRequestException('The document must be smaller than 5 MB.');
+    }
+
+    const document = await this.prisma.verificationDocument.create({
+      data: {
+        organisationId,
+        uploadedById: userId,
+        documentType: dto.documentType,
+        fileName: dto.fileName.trim(),
+        storagePath: `database:${randomUUID()}`,
+        fileData: fileBuffer,
+        mimeType: dto.mimeType,
+        fileSizeBytes: fileBuffer.length,
+      },
+      select: {
+        id: true,
+        organisationId: true,
+        documentType: true,
+        fileName: true,
+        mimeType: true,
+        fileSizeBytes: true,
+        reviewStatus: true,
+        uploadedAt: true,
+      },
+    });
+
+    return {
+      message: 'Verification document submitted successfully.',
+      document,
+    };
+  }
+
+  async getMyVerificationSubmissions(userId: string) {
+    const [claims, documents] = await this.prisma.$transaction([
+      this.prisma.organisationClaimRequest.findMany({
+        where: { userId },
+        include: {
+          organisation: {
+            select: { id: true, name: true, verificationStatus: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.verificationDocument.findMany({
+        where: { uploadedById: userId },
+        select: {
+          id: true,
+          organisationId: true,
+          documentType: true,
+          fileName: true,
+          mimeType: true,
+          fileSizeBytes: true,
+          reviewStatus: true,
+          reviewNotes: true,
+          uploadedAt: true,
+          reviewedAt: true,
+          organisation: {
+            select: { id: true, name: true },
+          },
+        },
+        orderBy: { uploadedAt: 'desc' },
+      }),
+    ]);
+
+    return { claims, documents };
   }
 
   async getMyClaimRequest(userId: string, organisationId: string) {

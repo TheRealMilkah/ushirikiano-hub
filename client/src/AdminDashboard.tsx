@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import './AdminDashboard.css'
 import AdminFundingManagement from './AdminFundingManagement'
+import AdminVerificationManagement from './AdminVerificationManagement'
 
 type DashboardData = {
   summary: {
@@ -905,7 +906,7 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources' | 'partnerships' | 'users' | 'funding'>('dashboard')
+  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources' | 'partnerships' | 'users' | 'funding' | 'verification'>('dashboard')
   const [claims, setClaims] = useState<OrganisationClaim[]>([])
   const [claimsLoading, setClaimsLoading] = useState(false)
   const [claimsError, setClaimsError] = useState('')
@@ -1073,6 +1074,14 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <span>＄</span> Funding
             <small>Opportunities</small>
           </button>
+          <button
+            className={`admin-side-link ${activeSection === 'verification' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setActiveSection('verification')}
+          >
+            <span>✓</span> Verification
+            <small>Documents</small>
+          </button>
           <div className="admin-sidebar-footer">
             <span className="admin-status-dot" />
             Platform services connected
@@ -1117,6 +1126,8 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <AdminPartnershipManagement token={token} />
           ) : activeSection === 'funding' ? (
             <AdminFundingManagement token={token} />
+          ) : activeSection === 'verification' ? (
+            <AdminVerificationManagement token={token} />
           ) : activeSection === 'claims' ? (
             <section className="admin-claims-section">
               <div className="admin-section-heading">

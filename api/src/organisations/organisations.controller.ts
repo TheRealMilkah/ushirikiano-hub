@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateOrganisationDto } from './dto/create-organisation.dto';
 import { UpdateOrganisationDto } from './dto/update-organisation.dto';
 import { CreateClaimRequestDto } from './dto/create-claim-request.dto';
+import { UploadVerificationDocumentDto } from './dto/upload-verification-document.dto';
 import { OrganisationsService } from './organisations.service';
 
 type AuthenticatedRequest = Request & {
@@ -94,6 +95,28 @@ export class OrganisationsController {
     return this.organisationsService.getMyClaimRequest(
       request.user.userId,
       organisationId,
+    );
+  }
+
+  @Post(':id/verification-documents')
+  @UseGuards(JwtAuthGuard)
+  uploadVerificationDocument(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') organisationId: string,
+    @Body() dto: UploadVerificationDocumentDto,
+  ) {
+    return this.organisationsService.uploadVerificationDocument(
+      request.user.userId,
+      organisationId,
+      dto,
+    );
+  }
+
+  @Get('my-verification-submissions')
+  @UseGuards(JwtAuthGuard)
+  getMyVerificationSubmissions(@Req() request: AuthenticatedRequest) {
+    return this.organisationsService.getMyVerificationSubmissions(
+      request.user.userId,
     );
   }
 
