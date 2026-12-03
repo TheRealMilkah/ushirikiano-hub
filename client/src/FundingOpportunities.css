@@ -1,7 +1,7 @@
 .funding-page {
   min-height: 100vh;
-  background: #f4f7f9;
-  color: #051c2c;
+  background: #051C2C;
+  color: #FFFFFF;
 }
 
 .funding-header {
@@ -105,7 +105,7 @@
 
 .funding-intro h1 {
   margin: 15px 0 17px;
-  color: #051c2c;
+  color: #FFFFFF;
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: clamp(38px, 5vw, 58px);
   font-weight: 650;
@@ -119,7 +119,7 @@
 
 .funding-intro > p {
   max-width: 680px;
-  color: #536977;
+  color: #C5D5DF;
   font-size: 17px;
   line-height: 1.75;
 }
@@ -129,7 +129,7 @@
   align-items: center;
   gap: 10px;
   margin-top: 24px;
-  color: #536977;
+  color: #C5D5DF;
   font-size: 13px;
 }
 
@@ -147,12 +147,12 @@
 }
 
 .funding-notice {
-  background: #e4f5f1;
+  background: rgba(0, 161, 154, .16);
   color: #08746d;
 }
 
 .funding-error {
-  background: #fff0ee;
+  background: rgba(255, 125, 125, .14);
   color: #a83b30;
 }
 
@@ -162,9 +162,9 @@
   gap: 12px;
   margin-bottom: 48px;
   padding: 16px;
-  border: 1px solid #e1e9ed;
+  border: 1px solid rgba(168, 208, 230, .22);
   border-radius: 10px;
-  background: #fff;
+  background: #0A2A44;
   box-shadow: 0 8px 25px rgba(5, 28, 44, .035);
 }
 
@@ -175,10 +175,10 @@
 .funding-form textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid #d9e3e8;
+  border: 1px solid rgba(168, 208, 230, .3);
   border-radius: 6px;
-  background: #fff;
-  color: #173448;
+  background: #0A2A44;
+  color: #FFFFFF;
   padding: 12px 13px;
   font: inherit;
   font-size: 14px;
@@ -190,7 +190,7 @@
 .funding-form input:focus,
 .funding-form select:focus,
 .funding-form textarea:focus {
-  border-color: #00a19a;
+  border-color: #00A19A;
   box-shadow: 0 0 0 3px rgba(0, 161, 154, .1);
 }
 
@@ -222,13 +222,13 @@
 .funding-results-heading h2,
 .funding-panel-heading h2 {
   margin: 8px 0 0;
-  color: #051c2c;
+  color: #FFFFFF;
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: 30px;
 }
 
 .funding-results-heading > span {
-  color: #70838e;
+  color: #A8D0E6;
   font-size: 13px;
 }
 
@@ -243,9 +243,9 @@
   min-height: 320px;
   flex-direction: column;
   padding: 23px;
-  border: 1px solid #e0e8ec;
+  border: 1px solid rgba(168, 208, 230, .22);
   border-radius: 9px;
-  background: #fff;
+  background: #0A2A44;
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
@@ -266,7 +266,7 @@
   display: inline-block;
   padding: 6px 9px;
   border-radius: 4px;
-  background: #e4f5f2;
+  background: rgba(0, 161, 154, .18);
   color: #087a74;
   font-size: 10px;
   font-weight: 800;
@@ -275,13 +275,13 @@
 }
 
 .funding-card-category {
-  color: #748691;
+  color: #A8D0E6;
   font-size: 11px;
 }
 
 .funding-card h3 {
   margin: 19px 0 10px;
-  color: #0a2a44;
+  color: #FFFFFF;
   font-size: 18px;
   line-height: 1.4;
 }
@@ -290,7 +290,7 @@
   display: -webkit-box;
   overflow: hidden;
   margin: 0 0 17px;
-  color: #667b87;
+  color: #C5D5DF;
   font-size: 13px;
   line-height: 1.65;
   -webkit-box-orient: vertical;
@@ -308,7 +308,7 @@
   display: grid;
   gap: 7px;
   margin: 16px 0;
-  color: #738590;
+  color: #A8D0E6;
   font-size: 11px;
 }
 
@@ -318,12 +318,12 @@
   justify-content: space-between;
   gap: 12px;
   padding-top: 14px;
-  border-top: 1px solid #edf1f3;
+  border-top: 1px solid rgba(168, 208, 230, .2);
 }
 
 .funding-card-footer > span {
   overflow: hidden;
-  color: #536977;
+  color: #C5D5DF;
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -345,16 +345,16 @@
 
 .funding-empty {
   padding: 55px 24px;
-  border: 1px dashed #cbd9df;
+  border: 1px dashed rgba(168, 208, 230, .35);
   border-radius: 10px;
-  background: #fff;
+  background: #0A2A44;
   text-align: center;
-  color: #647985;
+  color: #C5D5DF;
 }
 
 .funding-empty h3 {
   margin: 12px 0 8px;
-  color: #0a2a44;
+  color: #FFFFFF;
   font-size: 20px;
 }
 
@@ -377,9 +377,9 @@
 .funding-detail,
 .funding-form-panel {
   padding: 34px;
-  border: 1px solid #e0e8ec;
+  border: 1px solid rgba(168, 208, 230, .22);
   border-radius: 10px;
-  background: #fff;
+  background: #0A2A44;
 }
 
 .funding-back-detail {
@@ -402,8 +402,8 @@
 
 .muted-tag {
   margin-left: 7px;
-  background: #edf2f5;
-  color: #536977;
+  background: rgba(168, 208, 230, .14);
+  color: #C5D5DF;
 }
 
 .funding-status {
@@ -416,19 +416,19 @@
 .funding-detail > h2 {
   max-width: 850px;
   margin: 22px 0 10px;
-  color: #051c2c;
+  color: #FFFFFF;
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: clamp(30px, 4vw, 43px);
   line-height: 1.2;
 }
 
 .funding-publisher {
-  color: #647985;
+  color: #C5D5DF;
   font-size: 14px;
 }
 
 .funding-publisher strong {
-  color: #0a2a44;
+  color: #FFFFFF;
 }
 
 .verified-mark {
@@ -444,8 +444,8 @@
   gap: 15px;
   margin: 30px 0;
   padding: 22px 0;
-  border-top: 1px solid #e8eef1;
-  border-bottom: 1px solid #e8eef1;
+  border-top: 1px solid rgba(168, 208, 230, .2);
+  border-bottom: 1px solid rgba(168, 208, 230, .2);
 }
 
 .funding-detail-stats div {
@@ -454,12 +454,12 @@
 }
 
 .funding-detail-stats span {
-  color: #748691;
+  color: #A8D0E6;
   font-size: 11px;
 }
 
 .funding-detail-stats strong {
-  color: #0a2a44;
+  color: #FFFFFF;
   font-size: 14px;
 }
 
@@ -469,12 +469,12 @@
 
 .funding-detail-copy h3 {
   margin: 25px 0 9px;
-  color: #0a2a44;
+  color: #FFFFFF;
   font-size: 17px;
 }
 
 .funding-detail-copy p {
-  color: #536977;
+  color: #C5D5DF;
   font-size: 14px;
   line-height: 1.8;
   white-space: pre-line;
@@ -489,7 +489,7 @@
 }
 
 .funding-no-link {
-  color: #7b8c95;
+  color: #A8D0E6;
   font-size: 13px;
 }
 
@@ -505,13 +505,13 @@
 }
 
 .funding-panel-heading p {
-  color: #71838e;
+  color: #A8D0E6;
   font-size: 13px;
 }
 
 .funding-close {
   align-self: flex-start;
-  color: #536977;
+  color: #C5D5DF;
   font-size: 19px;
 }
 
@@ -524,7 +524,7 @@
 .funding-form label {
   display: grid;
   gap: 8px;
-  color: #294657;
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 700;
 }
@@ -546,10 +546,10 @@
 
 .funding-cancel {
   padding: 11px 18px;
-  border: 1px solid #d9e3e8;
+  border: 1px solid rgba(168, 208, 230, .3);
   border-radius: 6px;
-  background: #fff;
-  color: #536977;
+  background: #0A2A44;
+  color: #C5D5DF;
   font: inherit;
   cursor: pointer;
 }

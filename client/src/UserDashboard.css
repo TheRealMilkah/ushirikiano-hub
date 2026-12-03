@@ -1,7 +1,7 @@
 .user-dashboard {
   min-height: 100vh;
-  background: #f4f7f9;
-  color: #051c2c;
+  background: #051C2C;
+  color: #FFFFFF;
   padding: 0 5.5% 48px;
   font-family: 'Work Sans', sans-serif;
 }
@@ -11,14 +11,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #dce5eb;
+  border-bottom: 1px solid rgba(168, 208, 230, .22);
 }
 
 .dashboard-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #051c2c;
+  color: #FFFFFF;
   text-decoration: none;
   font-weight: 700;
   font-size: 19px;
@@ -31,7 +31,7 @@
   height: 34px;
   display: grid;
   place-items: center;
-  background: #051c2c;
+  background: #00A19A;
   color: white;
   border-radius: 7px;
 }
@@ -50,13 +50,13 @@
 }
 
 .dashboard-secondary-button {
-  color: #051c2c;
-  background: #e5edf2;
+  color: #FFFFFF;
+  background: #0A2A44;
 }
 
 .dashboard-logout {
   color: white;
-  background: #051c2c;
+  background: #00A19A;
 }
 
 .dashboard-welcome {
@@ -81,7 +81,7 @@
   font-weight: 600;
 }
 
-.dashboard-welcome p { margin: 0; color: #637583; line-height: 1.6; }
+.dashboard-welcome p { margin: 0; color: #C5D5DF; line-height: 1.6; }
 
 .dashboard-welcome > a,
 .dashboard-section-heading > a {
@@ -101,14 +101,14 @@
 
 .dashboard-stat,
 .dashboard-panel {
-  background: white;
+  background: #0A2A44;
   border: 1px solid #e1e9ee;
   border-radius: 8px;
 }
 
 .dashboard-stat { padding: 20px; }
-.dashboard-stat span { display: block; color: #637583; font-size: 13px; }
-.dashboard-stat strong { display: block; margin-top: 10px; font-size: 30px; color: #051c2c; }
+.dashboard-stat span { display: block; color: #C5D5DF; font-size: 13px; }
+.dashboard-stat strong { display: block; margin-top: 10px; font-size: 30px; color: #FFFFFF; }
 
 .dashboard-main-grid {
   display: grid;
@@ -145,7 +145,7 @@
 .dashboard-activity,
 .dashboard-partnership {
   padding: 16px 0;
-  border-top: 1px solid #e9eef1;
+  border-top: 1px solid rgba(168, 208, 230, .18);
 }
 
 .dashboard-organisation-top {
@@ -167,7 +167,7 @@
 .dashboard-activity p,
 .dashboard-partnership p {
   margin: 6px 0 0;
-  color: #71818c;
+  color: #A8D0E6;
   font-size: 12px;
 }
 
@@ -177,8 +177,8 @@
   align-self: start;
   border-radius: 4px;
   padding: 5px 8px;
-  background: #eaf5f4;
-  color: #007c76;
+  background: rgba(0, 161, 154, .18);
+  color: #45D4CB;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -189,7 +189,7 @@
   flex-wrap: wrap;
   gap: 8px 16px;
   margin-top: 14px;
-  color: #657784;
+  color: #C5D5DF;
   font-size: 11px;
 }
 
@@ -200,8 +200,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 15px 0;
-  border-top: 1px solid #e9eef1;
-  color: #233b4b;
+  border-top: 1px solid rgba(168, 208, 230, .18);
+  color: #FFFFFF;
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
@@ -211,7 +211,7 @@
 
 .dashboard-empty { padding: 22px 0 8px; }
 .dashboard-empty p,
-.dashboard-muted { color: #71818c; font-size: 13px; line-height: 1.6; }
+.dashboard-muted { color: #A8D0E6; font-size: 13px; line-height: 1.6; }
 .dashboard-empty button { margin-top: 8px; background: #00a19a; color: white; }
 
 .dashboard-activity,
@@ -225,15 +225,15 @@
 .dashboard-partnership > div { min-width: 0; flex: 1; }
 
 .dashboard-status { white-space: nowrap; }
-.status-accepted { background: #e5f4eb; color: #247747; }
-.status-rejected { background: #fbeaea; color: #a23d3d; }
-.status-pending { background: #fff4d9; color: #88620a; }
+.status-accepted { background: rgba(0, 161, 154, .18); color: #8BE2C0; }
+.status-rejected { background: rgba(255, 125, 125, .14); color: #FFB8B8; }
+.status-pending { background: rgba(255, 204, 0, .14); color: #FFCC00; }
 
 .dashboard-footer {
   display: flex;
   justify-content: space-between;
   padding-top: 24px;
-  color: #71818c;
+  color: #A8D0E6;
   font-size: 12px;
 }
 
@@ -248,7 +248,7 @@
 
 .dashboard-loading,
 .dashboard-error { padding: 80px 20px; text-align: center; }
-.dashboard-error p { color: #71818c; }
+.dashboard-error p { color: #A8D0E6; }
 .dashboard-error button { background: #00a19a; color: white; }
 
 @media (max-width: 850px) {

@@ -1,8 +1,8 @@
 .marketplace-page {
   min-height: 100vh;
   padding: 38px 24px 80px;
-  background: #f4f7f9;
-  color: #183448;
+  background: #051C2C;
+  color: #FFFFFF;
 }
 
 .marketplace-shell {
@@ -13,7 +13,7 @@
 .market-back-button {
   border: 0;
   background: transparent;
-  color: #087f7a;
+  color: #00A19A;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -83,9 +83,9 @@
   margin: 26px 0;
   padding: 7px;
   overflow-x: auto;
-  border: 1px solid #e0e8ed;
+  border: 1px solid rgba(168, 208, 230, .22);
   border-radius: 10px;
-  background: #fff;
+  background: #0A2A44;
 }
 
 .marketplace-tabs button {
@@ -95,7 +95,7 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #526a7a;
+  color: #C5D5DF;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -115,15 +115,15 @@
 }
 
 .market-alert.success {
-  border: 1px solid #b7e2d9;
-  background: #eaf7f3;
-  color: #176b5c;
+  border: 1px solid rgba(0, 161, 154, .4);
+  background: rgba(0, 161, 154, .18);
+  color: #7FE5DC;
 }
 
 .market-alert.error {
-  border: 1px solid #f0c6c6;
-  background: #fff0f0;
-  color: #a33434;
+  border: 1px solid rgba(255, 125, 125, .35);
+  background: rgba(255, 125, 125, .14);
+  color: #FFB4AA;
 }
 
 .market-filters {
@@ -142,11 +142,11 @@
   width: 100%;
   min-width: 0;
   padding: 12px 14px;
-  border: 1px solid #d5e0e6;
+  border: 1px solid rgba(168, 208, 230, .3);
   border-radius: 7px;
   outline: none;
-  background: #fff;
-  color: #183448;
+  background: #0A2A44;
+  color: #FFFFFF;
   font: inherit;
   font-size: 13px;
   box-sizing: border-box;
@@ -172,7 +172,7 @@
 
 .market-section-intro h2 {
   margin: 0;
-  color: #0a2a44;
+  color: #FFFFFF;
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: 25px;
   font-weight: 600;
@@ -180,14 +180,14 @@
 
 .market-section-intro p {
   margin: 7px 0 0;
-  color: #657987;
+  color: #A8D0E6;
   font-size: 13px;
   line-height: 1.6;
 }
 
 .market-section-intro > span {
   flex-shrink: 0;
-  color: #657987;
+  color: #A8D0E6;
   font-size: 12px;
 }
 
@@ -201,9 +201,9 @@
 .market-inbox-card {
   min-width: 0;
   padding: 22px;
-  border: 1px solid #e0e8ed;
+  border: 1px solid rgba(168, 208, 230, .22);
   border-radius: 10px;
-  background: #fff;
+  background: #0A2A44;
   box-shadow: 0 3px 12px rgb(5 28 44 / 4%);
 }
 
@@ -216,7 +216,7 @@
 }
 
 .market-type-label {
-  color: #087f7a;
+  color: #00A19A;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .8px;
@@ -224,14 +224,14 @@
 }
 
 .market-type-label.offer {
-  color: #236b9a;
+  color: #A8D0E6;
 }
 
 .market-status {
   padding: 5px 8px;
   border-radius: 20px;
-  background: #edf2f5;
-  color: #526a7a;
+  background: rgba(168, 208, 230, .14);
+  color: #C5D5DF;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .4px;
@@ -239,25 +239,25 @@
 
 .market-status.active,
 .market-status.accepted {
-  background: #e6f5f1;
-  color: #13745f;
+  background: rgba(0, 161, 154, .18);
+  color: #7FE5DC;
 }
 
 .market-status.pending {
-  background: #fff5df;
-  color: #8a6419;
+  background: rgba(255, 204, 0, .14);
+  color: #FFCC00;
 }
 
 .market-status.rejected,
 .market-status.cancelled {
-  background: #fbeaea;
-  color: #a33d3d;
+  background: rgba(255, 125, 125, .14);
+  color: #FFB4AA;
 }
 
 .market-listing-card h3,
 .market-inbox-card h3 {
   margin: 17px 0 9px;
-  color: #0a2a44;
+  color: #FFFFFF;
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: 20px;
   font-weight: 600;
@@ -269,7 +269,7 @@
   min-height: 63px;
   overflow: hidden;
   margin: 0;
-  color: #617583;
+  color: #C5D5DF;
   font-size: 12px;
   line-height: 1.7;
   -webkit-box-orient: vertical;
@@ -281,7 +281,7 @@
   margin-top: 15px;
   padding: 6px 9px;
   border-radius: 5px;
-  background: #edf5f8;
+  background: rgba(168, 208, 230, .14);
   color: #315a70;
   font-size: 11px;
   font-weight: 600;
@@ -295,12 +295,12 @@
 }
 
 .market-quantity strong {
-  color: #087f7a;
+  color: #00A19A;
   font-size: 23px;
 }
 
 .market-quantity span {
-  color: #71828d;
+  color: #A8D0E6;
   font-size: 11px;
 }
 
@@ -309,28 +309,28 @@
   flex-direction: column;
   gap: 5px;
   padding-top: 14px;
-  border-top: 1px solid #e8eef1;
+  border-top: 1px solid rgba(168, 208, 230, .22);
 }
 
 .market-organisation strong {
-  color: #25485d;
+  color: #FFFFFF;
   font-size: 12px;
 }
 
 .market-organisation span {
-  color: #788994;
+  color: #A8D0E6;
   font-size: 11px;
 }
 
 .market-organisation .market-verification {
-  color: #087f7a;
+  color: #00A19A;
   font-size: 10px;
   font-weight: 600;
 }
 
 .market-expiry {
   margin: 12px 0 0;
-  color: #788994;
+  color: #A8D0E6;
   font-size: 10px;
 }
 
@@ -365,12 +365,12 @@
 
 .market-button-secondary {
   border-color: #d6e0e6;
-  background: #fff;
-  color: #526a7a;
+  background: #0A2A44;
+  color: #C5D5DF;
 }
 
 .market-button-secondary:hover:not(:disabled) {
-  background: #f1f5f7;
+  background: #051C2C;
 }
 
 .market-card-action {
@@ -380,10 +380,10 @@
 
 .market-empty-state {
   padding: 42px 24px;
-  border: 1px dashed #cad8e0;
+  border: 1px dashed rgba(168, 208, 230, .35);
   border-radius: 10px;
-  background: #fff;
-  color: #687d8b;
+  background: #0A2A44;
+  color: #C5D5DF;
   text-align: center;
   font-size: 13px;
   line-height: 1.7;
@@ -391,7 +391,7 @@
 
 .market-empty-state h3 {
   margin: 0 0 7px;
-  color: #0a2a44;
+  color: #FFFFFF;
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: 21px;
 }
@@ -402,9 +402,9 @@
 
 .market-form-panel {
   padding: 28px;
-  border: 1px solid #e0e8ed;
+  border: 1px solid rgba(168, 208, 230, .22);
   border-radius: 10px;
-  background: #fff;
+  background: #0A2A44;
 }
 
 .market-form {
@@ -419,7 +419,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  color: #29485c;
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 600;
 }
@@ -429,7 +429,7 @@
 }
 
 .market-optional {
-  color: #82919a;
+  color: #A8D0E6;
   font-size: 11px;
   font-weight: 400;
 }
@@ -447,10 +447,10 @@
 
 .market-choice-row button {
   padding: 11px 17px;
-  border: 1px solid #d5e0e6;
+  border: 1px solid rgba(168, 208, 230, .3);
   border-radius: 6px;
-  background: #fff;
-  color: #526a7a;
+  background: #0A2A44;
+  color: #C5D5DF;
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -459,8 +459,8 @@
 
 .market-choice-row button.selected {
   border-color: #00a19a;
-  background: #eaf7f5;
-  color: #087f7a;
+  background: rgba(0, 161, 154, .18);
+  color: #00A19A;
 }
 
 .market-form > .market-button {
@@ -484,20 +484,20 @@
 
 .market-inbox-card > p {
   margin: 8px 0;
-  color: #647987;
+  color: #C5D5DF;
   font-size: 12px;
 }
 
 .market-inbox-card > p strong {
-  color: #29485c;
+  color: #FFFFFF;
 }
 
 .market-inbox-card blockquote {
   margin: 14px 0;
   padding: 12px 15px;
-  border-left: 3px solid #00a19a;
-  background: #f3f8f9;
-  color: #526a7a;
+  border-left: 3px solid #00A19A;
+  background: #051C2C;
+  color: #C5D5DF;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -510,7 +510,7 @@
 
 .market-inline-note {
   margin: -7px 0 0;
-  color: #8a6419;
+  color: #FFCC00;
   font-size: 11px;
 }
 
@@ -533,20 +533,20 @@
   overflow-y: auto;
   padding: 30px;
   border-radius: 12px;
-  background: #fff;
+  background: #0A2A44;
   box-shadow: 0 20px 70px rgb(0 0 0 / 20%);
 }
 
 .market-modal h2 {
   margin: 0;
-  color: #0a2a44;
+  color: #FFFFFF;
   font-family: 'Source Serif 4', Georgia, serif;
   font-size: 26px;
 }
 
 .market-modal > p {
   margin: 10px 0 22px;
-  color: #687d8b;
+  color: #C5D5DF;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -559,8 +559,8 @@
   height: 34px;
   border: 0;
   border-radius: 50%;
-  background: #edf2f5;
-  color: #29485c;
+  background: rgba(168, 208, 230, .14);
+  color: #FFFFFF;
   font-size: 23px;
   cursor: pointer;
 }

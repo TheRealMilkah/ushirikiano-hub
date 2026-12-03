@@ -140,6 +140,7 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
         const result = await response.json()
         if (active) {
           setOrganisations(Array.isArray(result) ? result : [])
+          setShowAdmin(profile.platformRole === 'ADMIN')
           setShowUserDashboard(profile.platformRole !== 'ADMIN')
         }
       })
