@@ -279,6 +279,45 @@ export class PartnershipsService {
     });
   }
 
+  async findAllForAdmin() {
+    return this.prisma.partnership.findMany({
+      include: {
+        need: {
+          include: {
+            organisation: {
+              select: { id: true, name: true, country: true },
+            },
+          },
+        },
+        offer: {
+          include: {
+            organisation: {
+              select: { id: true, name: true, country: true },
+            },
+          },
+        },
+        requestedBy: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        requestedByOrganisation: {
+          select: { id: true, name: true, country: true },
+        },
+        fulfilments: {
+          include: {
+            recorder: {
+              select: { id: true, firstName: true, lastName: true },
+            },
+            confirmer: {
+              select: { id: true, firstName: true, lastName: true },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async respond(
     userId: string,
     partnershipId: string,

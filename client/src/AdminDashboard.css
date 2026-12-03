@@ -983,3 +983,251 @@
     flex-direction: column;
   }
 }
+
+/* Partnership management */
+.admin-partnerships {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.admin-partnership-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-partnership-stats article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 19px;
+  background: #FFFFFF;
+  border: 1px solid #DCE5EB;
+  border-radius: 9px;
+}
+
+.admin-partnership-stats article span,
+.admin-partnership-meta span,
+.admin-partnership-organisations span,
+.admin-partnership-message > span {
+  color: #647987;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-partnership-stats article strong {
+  color: #051C2C;
+  font-size: 27px;
+}
+
+.admin-partnership-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 12px;
+}
+
+.admin-partnership-filters input,
+.admin-partnership-filters select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 13px;
+  color: #19384A;
+  background: #FFFFFF;
+  border: 1px solid #CFDCE4;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-partnership-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.admin-partnership-card {
+  padding: 21px;
+  background: #FFFFFF;
+  border: 1px solid #DCE5EB;
+  border-radius: 9px;
+}
+
+.admin-partnership-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 19px;
+}
+
+.admin-partnership-card-heading h3 {
+  margin: 7px 0 0;
+  color: #051C2C;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.admin-partnership-card-heading h3 span {
+  color: #81929D;
+  font-weight: 400;
+}
+
+.admin-partnership-organisations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-partnership-organisations > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+  background: #F4F8FA;
+  border-radius: 6px;
+}
+
+.admin-partnership-organisations strong,
+.admin-partnership-meta strong {
+  color: #17384B;
+  font-size: 13px;
+}
+
+.admin-partnership-organisations small,
+.admin-partnership-meta small {
+  color: #738793;
+  font-size: 11px;
+}
+
+.admin-partnership-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  padding: 16px 0;
+  border-top: 1px solid #E6EDF1;
+  border-bottom: 1px solid #E6EDF1;
+}
+
+.admin-partnership-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-partnership-message {
+  margin-top: 15px;
+  padding: 13px;
+  background: #F4F8FA;
+  border-radius: 6px;
+}
+
+.admin-partnership-message p {
+  margin: 7px 0 0;
+  color: #385365;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.admin-partnership-details-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px 0 0;
+  color: #007F79;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #E6EDF1;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-partnership-details-toggle span {
+  font-size: 19px;
+}
+
+.admin-fulfilment-details {
+  margin-top: 15px;
+  padding: 15px;
+  background: #F4F8FA;
+  border-radius: 7px;
+}
+
+.admin-fulfilment-details h4 {
+  margin: 0 0 12px;
+  color: #17384B;
+  font-size: 13px;
+}
+
+.admin-partnership-response-date {
+  color: #647987;
+  font-size: 12px;
+}
+
+.admin-fulfilment-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 13px 0;
+  border-top: 1px solid #DCE5EB;
+}
+
+.admin-fulfilment-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-fulfilment-item strong {
+  color: #17384B;
+  font-size: 13px;
+}
+
+.admin-fulfilment-item small {
+  color: #647987;
+  font-size: 11px;
+}
+
+.admin-fulfilment-item p {
+  margin: 5px 0 0;
+  color: #385365;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .admin-partnership-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-partnership-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-partnership-filters,
+  .admin-partnership-organisations {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-partnership-card {
+    padding: 15px;
+  }
+
+  .admin-partnership-card-heading {
+    flex-direction: column;
+  }
+
+  .admin-partnership-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}

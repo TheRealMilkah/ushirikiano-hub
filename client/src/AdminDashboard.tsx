@@ -363,11 +363,264 @@ function AdminResourceManagement({ token }: { token: string }) {
   )
 }
 
+
+type ManagedPartnership = {
+  id: string
+  agreedQuantity: string | number
+  message: string | null
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED' | 'CANCELLED'
+  createdAt: string
+  respondedAt: string | null
+  need: {
+    title: string
+    unit: string
+    organisation: { name: string; country: string | null }
+  }
+  offer: {
+    title: string
+    unit: string
+    organisation: { name: string; country: string | null }
+  }
+  requestedBy: {
+    firstName: string
+    lastName: string
+    email: string
+  }
+  requestedByOrganisation: {
+    name: string
+    country: string | null
+  }
+  fulfilments: {
+    id: string
+    quantity: string | number
+    status: string
+    notes: string | null
+    createdAt: string
+    recorder: { firstName: string; lastName: string }
+    confirmer: { firstName: string; lastName: string } | null
+  }[]
+}
+
+function AdminPartnershipManagement({ token }: { token: string }) {
+  const [partnerships, setPartnerships] = useState<ManagedPartnership[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('ALL')
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+
+  const loadPartnerships = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const response = await fetch('/api/admin/partnerships', {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to load partnerships.')
+      }
+      setPartnerships(Array.isArray(result) ? result : result.data ?? [])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load partnerships.')
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    void loadPartnerships()
+  }, [loadPartnerships])
+
+  const filteredPartnerships = partnerships.filter((partnership) => {
+    const matchesStatus =
+      statusFilter === 'ALL' || partnership.status === statusFilter
+
+    const searchText = [
+      partnership.need.title,
+      partnership.offer.title,
+      partnership.need.organisation.name,
+      partnership.offer.organisation.name,
+      partnership.requestedByOrganisation.name,
+      partnership.requestedBy.email,
+    ].join(' ').toLowerCase()
+
+    return matchesStatus && searchText.includes(search.toLowerCase())
+  })
+
+  const statusCounts = {
+    total: partnerships.length,
+    pending: partnerships.filter((item) => item.status === 'PENDING').length,
+    accepted: partnerships.filter((item) => item.status === 'ACCEPTED').length,
+    completed: partnerships.filter((item) => item.status === 'COMPLETED').length,
+  }
+
+  return (
+    <section className="admin-partnerships">
+      <div className="admin-section-heading">
+        <div>
+          <h2>Partnership Management</h2>
+          <p>Monitor collaboration requests and fulfilment activity across the platform.</p>
+        </div>
+        <button
+          className="admin-refresh-button"
+          type="button"
+          onClick={() => void loadPartnerships()}
+          disabled={loading}
+        >
+          {loading ? 'Loading...' : '↻ Refresh partnerships'}
+        </button>
+      </div>
+
+      <div className="admin-partnership-stats">
+        <article><span>Total partnerships</span><strong>{statusCounts.total}</strong></article>
+        <article><span>Pending requests</span><strong>{statusCounts.pending}</strong></article>
+        <article><span>Accepted</span><strong>{statusCounts.accepted}</strong></article>
+        <article><span>Completed</span><strong>{statusCounts.completed}</strong></article>
+      </div>
+
+      {error && <div className="admin-error" role="alert">{error}</div>}
+
+      <div className="admin-partnership-filters">
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search needs, offers, organisations or email..."
+          aria-label="Search partnerships"
+        />
+        <select
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+          aria-label="Filter partnerships by status"
+        >
+          <option value="ALL">All statuses</option>
+          <option value="PENDING">Pending</option>
+          <option value="ACCEPTED">Accepted</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+      </div>
+
+      {loading ? (
+        <div className="admin-loading">Loading partnership records...</div>
+      ) : filteredPartnerships.length === 0 ? (
+        <div className="admin-empty">
+          {partnerships.length === 0
+            ? 'No partnership requests have been recorded.'
+            : 'No partnerships match your search or status filter.'}
+        </div>
+      ) : (
+        <div className="admin-partnership-list">
+          {filteredPartnerships.map((partnership) => (
+            <article className="admin-partnership-card" key={partnership.id}>
+              <div className="admin-partnership-card-heading">
+                <div>
+                  <span className="admin-eyebrow">
+                    REQUESTED {formatDate(partnership.createdAt)}
+                  </span>
+                  <h3>{partnership.need.title} <span>with</span> {partnership.offer.title}</h3>
+                </div>
+                <span className={`admin-status status-${partnership.status.toLowerCase()}`}>
+                  {partnership.status}
+                </span>
+              </div>
+
+              <div className="admin-partnership-organisations">
+                <div>
+                  <span>Need provided by</span>
+                  <strong>{partnership.need.organisation.name}</strong>
+                  <small>{partnership.need.organisation.country || 'Country not specified'}</small>
+                </div>
+                <div>
+                  <span>Offer provided by</span>
+                  <strong>{partnership.offer.organisation.name}</strong>
+                  <small>{partnership.offer.organisation.country || 'Country not specified'}</small>
+                </div>
+              </div>
+
+              <div className="admin-partnership-meta">
+                <div>
+                  <span>Requesting organisation</span>
+                  <strong>{partnership.requestedByOrganisation.name}</strong>
+                </div>
+                <div>
+                  <span>Requested by</span>
+                  <strong>{partnership.requestedBy.firstName} {partnership.requestedBy.lastName}</strong>
+                  <small>{partnership.requestedBy.email}</small>
+                </div>
+                <div>
+                  <span>Agreed quantity</span>
+                  <strong>{Number(partnership.agreedQuantity).toLocaleString()} {partnership.need.unit}</strong>
+                </div>
+                <div>
+                  <span>Fulfilment records</span>
+                  <strong>{partnership.fulfilments.length}</strong>
+                </div>
+              </div>
+
+              {partnership.message && (
+                <div className="admin-partnership-message">
+                  <span>Request message</span>
+                  <p>{partnership.message}</p>
+                </div>
+              )}
+
+              <button
+                className="admin-partnership-details-toggle"
+                type="button"
+                onClick={() => setExpandedId(
+                  expandedId === partnership.id ? null : partnership.id,
+                )}
+              >
+                {expandedId === partnership.id ? 'Hide fulfilment details' : 'View fulfilment details'}
+                <span>{expandedId === partnership.id ? '−' : '+'}</span>
+              </button>
+
+              {expandedId === partnership.id && (
+                <div className="admin-fulfilment-details">
+                  <h4>Fulfilment history</h4>
+                  {partnership.respondedAt && (
+                    <p className="admin-partnership-response-date">
+                      Partnership response recorded {formatDate(partnership.respondedAt)}
+                    </p>
+                  )}
+                  {partnership.fulfilments.length === 0 ? (
+                    <p>No fulfilment records have been submitted.</p>
+                  ) : (
+                    partnership.fulfilments.map((fulfilment) => (
+                      <div className="admin-fulfilment-item" key={fulfilment.id}>
+                        <div>
+                          <strong>{Number(fulfilment.quantity).toLocaleString()} {partnership.need.unit}</strong>
+                          <small>Recorded by {fulfilment.recorder.firstName} {fulfilment.recorder.lastName}</small>
+                          <small>{formatDate(fulfilment.createdAt)}</small>
+                          {fulfilment.confirmer && (
+                            <small>Confirmed by {fulfilment.confirmer.firstName} {fulfilment.confirmer.lastName}</small>
+                          )}
+                          {fulfilment.notes && <p>{fulfilment.notes}</p>}
+                        </div>
+                        <span className={`admin-status status-${fulfilment.status.toLowerCase()}`}>
+                          {fulfilment.status}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources'>('dashboard')
+  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources' | 'partnerships'>('dashboard')
   const [claims, setClaims] = useState<OrganisationClaim[]>([])
   const [claimsLoading, setClaimsLoading] = useState(false)
   const [claimsError, setClaimsError] = useState('')
@@ -515,10 +768,14 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <span>▧</span> Resources
             <small>Library</small>
           </button>
-          <div className="admin-side-link disabled">
+          <button
+            className={`admin-side-link ${activeSection === 'partnerships' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setActiveSection('partnerships')}
+          >
             <span>⇄</span> Partnerships
-            <small>Coming next</small>
-          </div>
+            <small>Management</small>
+          </button>
           <div className="admin-sidebar-footer">
             <span className="admin-status-dot" />
             Platform services connected
@@ -557,6 +814,8 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <div className="admin-loading">Loading platform information...</div>
           ) : activeSection === 'resources' ? (
             <AdminResourceManagement token={token} />
+          ) : activeSection === 'partnerships' ? (
+            <AdminPartnershipManagement token={token} />
           ) : activeSection === 'claims' ? (
             <section className="admin-claims-section">
               <div className="admin-section-heading">
