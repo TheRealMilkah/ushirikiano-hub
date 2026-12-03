@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import './AdminDashboard.css'
+import AdminFundingManagement from './AdminFundingManagement'
 
 type DashboardData = {
   summary: {
@@ -904,7 +905,7 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources' | 'partnerships' | 'users'>('dashboard')
+  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources' | 'partnerships' | 'users' | 'funding'>('dashboard')
   const [claims, setClaims] = useState<OrganisationClaim[]>([])
   const [claimsLoading, setClaimsLoading] = useState(false)
   const [claimsError, setClaimsError] = useState('')
@@ -1064,6 +1065,14 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <span>⇄</span> Partnerships
             <small>Management</small>
           </button>
+          <button
+            className={`admin-side-link ${activeSection === 'funding' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setActiveSection('funding')}
+          >
+            <span>＄</span> Funding
+            <small>Opportunities</small>
+          </button>
           <div className="admin-sidebar-footer">
             <span className="admin-status-dot" />
             Platform services connected
@@ -1106,6 +1115,8 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <AdminResourceManagement token={token} />
           ) : activeSection === 'partnerships' ? (
             <AdminPartnershipManagement token={token} />
+          ) : activeSection === 'funding' ? (
+            <AdminFundingManagement token={token} />
           ) : activeSection === 'claims' ? (
             <section className="admin-claims-section">
               <div className="admin-section-heading">

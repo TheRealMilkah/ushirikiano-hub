@@ -1501,3 +1501,216 @@
     flex-direction: column;
   }
 }
+
+/* Funding opportunities administration */
+.admin-funding-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: #051C2C;
+}
+
+.admin-funding-form,
+.admin-funding-card {
+  background: #fff;
+  border: 1px solid #dce5eb;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.admin-funding-form-heading,
+.admin-funding-list-heading,
+.admin-funding-card-heading,
+.admin-funding-actions,
+.admin-funding-meta,
+.admin-funding-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.admin-funding-form-heading h3,
+.admin-funding-list-heading h3,
+.admin-funding-card h4 {
+  margin: 0 0 6px;
+  color: #051C2C;
+}
+
+.admin-funding-form-heading p,
+.admin-section-heading p {
+  color: #607487;
+  margin: 5px 0 0;
+}
+
+.admin-funding-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.admin-funding-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #294357;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-funding-fields input,
+.admin-funding-fields select,
+.admin-funding-fields textarea,
+.admin-funding-filters input,
+.admin-funding-filters select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #cbd8e1;
+  border-radius: 7px;
+  padding: 11px 12px;
+  background: #fff;
+  color: #051C2C;
+  font: inherit;
+}
+
+.admin-funding-fields input:focus,
+.admin-funding-fields select:focus,
+.admin-funding-fields textarea:focus,
+.admin-funding-filters input:focus,
+.admin-funding-filters select:focus {
+  outline: 2px solid #00A19A;
+  outline-offset: 1px;
+}
+
+.admin-funding-full {
+  grid-column: 1 / -1;
+}
+
+.admin-funding-submit {
+  border: 0;
+  border-radius: 7px;
+  padding: 12px 20px;
+  background: #00A19A;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-funding-submit:hover {
+  background: #087f7b;
+}
+
+.admin-funding-submit:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.admin-funding-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-funding-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-funding-card p {
+  margin: 0;
+  color: #40596d;
+  line-height: 1.6;
+}
+
+.admin-funding-meta {
+  justify-content: flex-start;
+  color: #607487;
+  font-size: 12px;
+}
+
+.admin-status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 10px;
+  background: #e8eef2;
+  color: #294357;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-status.status-open {
+  background: #d8f3ed;
+  color: #08766f;
+}
+
+.admin-status.status-upcoming {
+  background: #e2effb;
+  color: #145a87;
+}
+
+.admin-status.status-closed,
+.admin-status.status-cancelled {
+  background: #fce8e7;
+  color: #9c3832;
+}
+
+.admin-funding-actions {
+  justify-content: flex-start;
+  border-top: 1px solid #e6edf1;
+  padding-top: 12px;
+}
+
+.admin-funding-actions button,
+.admin-funding-actions a,
+.admin-secondary-button,
+.admin-refresh-button {
+  border: 1px solid #cbd8e1;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #0A2A44;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-funding-actions button:hover,
+.admin-funding-actions a:hover {
+  border-color: #00A19A;
+  color: #087f7b;
+}
+
+.admin-funding-note,
+.admin-empty,
+.admin-loading {
+  color: #607487;
+  padding: 14px 0;
+}
+
+.admin-review-success {
+  border: 1px solid #b9e4d8;
+  border-radius: 8px;
+  padding: 12px 15px;
+  background: #e8f7f1;
+  color: #176b54;
+}
+
+@media (max-width: 700px) {
+  .admin-funding-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-funding-full {
+    grid-column: auto;
+  }
+
+  .admin-funding-form,
+  .admin-funding-card {
+    padding: 16px;
+  }
+}

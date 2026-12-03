@@ -10,6 +10,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateFundingOpportunityDto } from './dto/create-funding-opportunity.dto';
+import { CreateAdminFundingOpportunityDto } from './dto/create-admin-funding-opportunity.dto';
 import { UpdateFundingOpportunityDto } from './dto/update-funding-opportunity.dto';
 import { FundingOpportunityQueryDto } from './dto/funding-opportunity-query.dto';
 
@@ -45,22 +46,27 @@ export class FundingOpportunitiesService {
     return membership;
   }
 
+  private validateAmounts(amountMin?: number | null, amountMax?: number | null) {
+    if (
+      amountMin !== undefined &&
+      amountMin !== null &&
+      amountMax !== undefined &&
+      amountMax !== null &&
+      amountMin > amountMax
+    ) {
+      throw new BadRequestException(
+        'Minimum funding amount cannot exceed maximum funding amount.',
+      );
+    }
+  }
+
   async create(
     userId: string,
     organisationId: string,
     dto: CreateFundingOpportunityDto,
   ) {
     await this.verifyOrganisationPermission(userId, organisationId);
-
-    if (
-      dto.amountMin !== undefined &&
-      dto.amountMax !== undefined &&
-      dto.amountMin > dto.amountMax
-    ) {
-      throw new BadRequestException(
-        'Minimum funding amount cannot exceed maximum funding amount.',
-      );
-    }
+    this.validateAmounts(dto.amountMin, dto.amountMax);
 
     return this.prisma.fundingOpportunity.create({
       data: {
@@ -88,17 +94,83 @@ export class FundingOpportunitiesService {
     });
   }
 
+  // Platform administrators can publish opportunities for any listed organisation.
+  async createForAdmin(dto: CreateAdminFundingOpportunityDto) {
+    const organisation = await this.prisma.organisation.findUnique({
+      where: { id: dto.organisationId },
+    });
+
+    if (!organisation || !organisation.isDirectoryListed) {
+      throw new NotFoundException(
+        'The selected organisation does not exist in the public directory.',
+      );
+    }
+
+    this.validateAmounts(dto.amountMin, dto.amountMax);
+
+    return this.prisma.fundingOpportunity.create({
+      data: {
+        organisationId: dto.organisationId,
+        title: dto.title,
+        description: dto.description,
+        fundingType: dto.fundingType,
+        category: dto.category,
+        amountMin: dto.amountMin,
+        amountMax: dto.amountMax,
+        currency: dto.currency || 'USD',
+        country: dto.country,
+        eligibility: dto.eligibility,
+        applicationUrl: dto.applicationUrl,
+        sourceUrl: dto.sourceUrl,
+        deadline: dto.deadline ? new Date(dto.deadline) : undefined,
+        startDate: dto.startDate ? new Date(dto.startDate) : undefined,
+        status: dto.status,
+      },
+      include: {
+        organisation: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            country: true,
+            verificationStatus: true,
+          },
+        },
+      },
+    });
+  }
+
+  // Admin view includes all statuses, including drafts and cancelled records.
+  async findAllForAdmin() {
+    return this.prisma.fundingOpportunity.findMany({
+      orderBy: [{ createdAt: 'desc' }],
+      include: {
+        organisation: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            country: true,
+            verificationStatus: true,
+          },
+        },
+      },
+    });
+  }
+
   async findAll(query: FundingOpportunityQueryDto) {
     const page = query.page || 1;
     const limit = query.limit || 12;
 
-    const where = {
-      status: {
-        in: [
+    const visibleStatuses: FundingOpportunityStatus[] = query.status
+      ? [query.status]
+      : [
           FundingOpportunityStatus.OPEN,
           FundingOpportunityStatus.UPCOMING,
-        ],
-      },
+        ];
+
+    const where = {
+      status: { in: visibleStatuses },
       ...(query.category
         ? { category: { equals: query.category, mode: 'insensitive' as const } }
         : {}),
@@ -157,6 +229,7 @@ export class FundingOpportunitiesService {
           in: [
             FundingOpportunityStatus.OPEN,
             FundingOpportunityStatus.UPCOMING,
+            FundingOpportunityStatus.CLOSED,
           ],
         },
       },
@@ -228,4 +301,54 @@ export class FundingOpportunitiesService {
       },
     });
   }
+
+  async updateForAdmin(
+    id: string,
+    dto: UpdateFundingOpportunityDto,
+  ) {
+    const opportunity = await this.prisma.fundingOpportunity.findUnique({
+      where: { id },
+    });
+
+    if (!opportunity) {
+      throw new NotFoundException('Funding opportunity not found.');
+    }
+
+    const minAmount =
+      dto.amountMin ?? (opportunity.amountMin === null
+        ? null
+        : Number(opportunity.amountMin));
+
+    const maxAmount =
+      dto.amountMax ?? (opportunity.amountMax === null
+        ? null
+        : Number(opportunity.amountMax));
+
+    this.validateAmounts(minAmount, maxAmount);
+
+    return this.prisma.fundingOpportunity.update({
+      where: { id },
+      data: {
+        ...dto,
+        ...(dto.deadline !== undefined
+          ? { deadline: dto.deadline ? new Date(dto.deadline) : null }
+          : {}),
+        ...(dto.startDate !== undefined
+          ? { startDate: dto.startDate ? new Date(dto.startDate) : null }
+          : {}),
+      },
+      include: {
+        organisation: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            country: true,
+            verificationStatus: true,
+          },
+        },
+      },
+    });
+  }
+
 }
