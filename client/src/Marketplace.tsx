@@ -66,8 +66,9 @@ export default function Marketplace({ onBack }: Props) {
   const [offers, setOffers] = useState<Listing[]>([])
   const [organisations, setOrganisations] = useState<Organisation[]>([])
   const [partnerships, setPartnerships] = useState<Partnership[]>([])
-  const [activeTab, setActiveTab] = useState<'needs' | 'offers' | 'publish' | 'inbox'>('needs')
+  const [activeTab, setActiveTab] = useState<'needs' | 'offers' | 'my-listings' | 'publish' | 'inbox'>('needs')
   const [listingType, setListingType] = useState<'need' | 'offer'>('need')
+  const [editingListing, setEditingListing] = useState<{ id: string; kind: 'need' | 'offer' } | null>(null)
   const [selectedOrganisation, setSelectedOrganisation] = useState('')
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -220,6 +221,43 @@ export default function Marketplace({ onBack }: Props) {
     setForm(previous => ({ ...previous, [field]: value }))
   }
 
+  function editListing(item: Listing, kind: 'need' | 'offer') {
+    setEditingListing({ id: item.id, kind })
+    setListingType(kind)
+    setForm({
+      title: item.title,
+      description: item.description,
+      category: item.category,
+      quantity: String(item.quantity),
+      unit: item.unit,
+      expiresAt: item.expiresAt ? new Date(item.expiresAt).toISOString().slice(0, 10) : '',
+    })
+    setError('')
+    setNotice('')
+    setActiveTab('publish')
+  }
+
+  async function cancelListing(item: Listing, kind: 'need' | 'offer') {
+    const confirmed = window.confirm(
+      `Cancel "${item.title}"? It will no longer appear among active marketplace listings.`,
+    )
+    if (!confirmed) return
+
+    setSubmitting(true)
+    setError('')
+    setNotice('')
+    try {
+      const endpoint = kind === 'need' ? 'needs' : 'offers'
+      await request(`/${endpoint}/${item.id}/cancel`, { method: 'PATCH' })
+      await loadListings()
+      setNotice(`${kind === 'need' ? 'Need' : 'Offer'} cancelled successfully.`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to cancel listing.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   async function publishListing(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!selectedOrganisation) {
@@ -239,14 +277,28 @@ export default function Marketplace({ onBack }: Props) {
         ...(form.expiresAt ? { expiresAt: new Date(form.expiresAt).toISOString() } : {}),
       }
       const endpoint = listingType === 'need' ? 'needs' : 'offers'
-      await request(`/organisations/${selectedOrganisation}/${endpoint}`, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      })
+      if (editingListing) {
+        await request(`/${endpoint}/${editingListing.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        })
+      } else {
+        await request(`/organisations/${selectedOrganisation}/${endpoint}`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+      }
+
       setForm({ title: '', description: '', category: '', quantity: '', unit: '', expiresAt: '' })
+      const wasEditing = Boolean(editingListing)
+      setEditingListing(null)
       await loadListings()
-      setNotice(`${listingType === 'need' ? 'Need' : 'Offer'} published successfully.`)
-      setActiveTab(listingType === 'need' ? 'needs' : 'offers')
+      setNotice(
+        wasEditing
+          ? `${listingType === 'need' ? 'Need' : 'Offer'} updated successfully.`
+          : `${listingType === 'need' ? 'Need' : 'Offer'} published successfully.`,
+      )
+      setActiveTab(wasEditing ? 'my-listings' : listingType === 'need' ? 'needs' : 'offers')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to publish listing.')
     } finally {
@@ -344,6 +396,24 @@ export default function Marketplace({ onBack }: Props) {
             Request partnership
           </button>
         )}
+        {manageableOrganisations.some(org => org.id === (item.organisation?.id || item.organisationId)) && (
+          <div className="market-inbox-actions">
+            <button
+              className="market-button market-button-secondary"
+              disabled={submitting}
+              onClick={() => editListing(item, kind)}
+            >
+              Edit listing
+            </button>
+            <button
+              className="market-button market-button-secondary"
+              disabled={submitting}
+              onClick={() => cancelListing(item, kind)}
+            >
+              Cancel listing
+            </button>
+          </div>
+        )}
       </article>
     )
   }
@@ -377,7 +447,8 @@ export default function Marketplace({ onBack }: Props) {
         <nav className="marketplace-tabs" aria-label="Marketplace sections">
           <button className={activeTab === 'needs' ? 'active' : ''} onClick={() => { setActiveTab('needs'); setError(''); }}>Needs</button>
           <button className={activeTab === 'offers' ? 'active' : ''} onClick={() => { setActiveTab('offers'); setError(''); }}>Offers</button>
-          <button className={activeTab === 'publish' ? 'active' : ''} onClick={() => { setActiveTab('publish'); setError(''); }}>Publish a listing</button>
+          {token && <button className={activeTab === 'my-listings' ? 'active' : ''} onClick={() => { setEditingListing(null); setActiveTab('my-listings'); setError(''); }}>My Listings</button>}
+          <button className={activeTab === 'publish' ? 'active' : ''} onClick={() => { setEditingListing(null); setForm({ title: '', description: '', category: '', quantity: '', unit: '', expiresAt: '' }); setActiveTab('publish'); setError(''); }}>Publish a listing</button>
           <button className={activeTab === 'inbox' ? 'active' : ''} onClick={() => { setActiveTab('inbox'); setError(''); }}>Partnership inbox</button>
         </nav>
 
@@ -424,12 +495,53 @@ export default function Marketplace({ onBack }: Props) {
               </>
             )}
 
+            {activeTab === 'my-listings' && (
+              <section className="market-form-panel">
+                <div className="market-section-intro">
+                  <div>
+                    <h2>My organisation listings</h2>
+                    <p>Review and manage active needs and offers published by organisations you administer.</p>
+                  </div>
+                </div>
+                {!manageableOrganisations.length ? (
+                  <div className="market-empty-state">You need an Owner or Admin role in an organisation to manage listings.</div>
+                ) : (
+                  <>
+                    <label className="market-org-selector">Organisation
+                      <select value={selectedOrganisation} onChange={event => setSelectedOrganisation(event.target.value)}>
+                        {manageableOrganisations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}
+                      </select>
+                    </label>
+                    {(() => {
+                      const organisationNeeds = needs.filter(item =>
+                        (item.organisation?.id || item.organisationId) === selectedOrganisation,
+                      )
+                      const organisationOffers = offers.filter(item =>
+                        (item.organisation?.id || item.organisationId) === selectedOrganisation,
+                      )
+                      return organisationNeeds.length || organisationOffers.length ? (
+                        <div className="market-listing-grid">
+                          {organisationNeeds.map(item => <ListingCard key={item.id} item={item} kind="need" />)}
+                          {organisationOffers.map(item => <ListingCard key={item.id} item={item} kind="offer" />)}
+                        </div>
+                      ) : (
+                        <div className="market-empty-state">
+                          <h3>No active listings</h3>
+                          <p>This organisation has not published any active needs or offers.</p>
+                        </div>
+                      )
+                    })()}
+                  </>
+                )}
+              </section>
+            )}
+
             {activeTab === 'publish' && (
               <section className="market-form-panel">
                 <div className="market-section-intro">
                   <div>
-                    <h2>Publish a marketplace listing</h2>
-                    <p>Share a need your organisation wants to address or a resource it can contribute.</p>
+                    <h2>{editingListing ? 'Edit marketplace listing' : 'Publish a marketplace listing'}</h2>
+                    <p>{editingListing ? 'Update the details of this listing.' : 'Share a need your organisation wants to address or a resource it can contribute.'}</p>
                   </div>
                 </div>
                 {!token ? (
@@ -439,14 +551,16 @@ export default function Marketplace({ onBack }: Props) {
                 ) : (
                   <form onSubmit={publishListing} className="market-form">
                     <label>Organisation
-                      <select value={selectedOrganisation} onChange={event => setSelectedOrganisation(event.target.value)} required>
+                      <select value={selectedOrganisation} onChange={event => setSelectedOrganisation(event.target.value)} required disabled={Boolean(editingListing)}>
                         {manageableOrganisations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}
                       </select>
                     </label>
-                    <div className="market-choice-row">
-                      <button type="button" className={listingType === 'need' ? 'selected' : ''} onClick={() => setListingType('need')}>Publish a need</button>
-                      <button type="button" className={listingType === 'offer' ? 'selected' : ''} onClick={() => setListingType('offer')}>Publish an offer</button>
-                    </div>
+                    {!editingListing && (
+                      <div className="market-choice-row">
+                        <button type="button" className={listingType === 'need' ? 'selected' : ''} onClick={() => setListingType('need')}>Publish a need</button>
+                        <button type="button" className={listingType === 'offer' ? 'selected' : ''} onClick={() => setListingType('offer')}>Publish an offer</button>
+                      </div>
+                    )}
                     <label>Listing title
                       <input value={form.title} onChange={event => updateForm('title', event.target.value)} minLength={3} maxLength={150} required placeholder="e.g. Digital skills training for community enterprises" />
                     </label>
@@ -467,9 +581,25 @@ export default function Marketplace({ onBack }: Props) {
                     <label>Expiry date <span className="market-optional">(optional)</span>
                       <input type="date" value={form.expiresAt} onChange={event => updateForm('expiresAt', event.target.value)} min={new Date().toISOString().slice(0, 10)} />
                     </label>
-                    <button className="market-button market-button-primary" type="submit" disabled={submitting}>
-                      {submitting ? 'Publishing...' : `Publish ${listingType}`}
-                    </button>
+                    <div className="market-inbox-actions">
+                      <button className="market-button market-button-primary" type="submit" disabled={submitting}>
+                        {submitting ? 'Saving...' : editingListing ? 'Save changes' : `Publish ${listingType}`}
+                      </button>
+                      {editingListing && (
+                        <button
+                          className="market-button market-button-secondary"
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => {
+                            setEditingListing(null)
+                            setForm({ title: '', description: '', category: '', quantity: '', unit: '', expiresAt: '' })
+                            setActiveTab('my-listings')
+                          }}
+                        >
+                          Cancel editing
+                        </button>
+                      )}
+                    </div>
                   </form>
                 )}
               </section>
