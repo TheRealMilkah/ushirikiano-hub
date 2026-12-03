@@ -16,6 +16,7 @@ import { Request } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateOrganisationDto } from './dto/create-organisation.dto';
 import { UpdateOrganisationDto } from './dto/update-organisation.dto';
+import { CreateClaimRequestDto } from './dto/create-claim-request.dto';
 import { OrganisationsService } from './organisations.service';
 
 type AuthenticatedRequest = Request & {
@@ -68,6 +69,32 @@ export class OrganisationsController {
   @UseGuards(JwtAuthGuard)
   findAll(@Req() request: AuthenticatedRequest) {
     return this.organisationsService.findAll(request.user.userId);
+  }
+
+  @Post(':id/claim')
+  @UseGuards(JwtAuthGuard)
+  submitClaimRequest(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') organisationId: string,
+    @Body() dto: CreateClaimRequestDto,
+  ) {
+    return this.organisationsService.submitClaimRequest(
+      request.user.userId,
+      organisationId,
+      dto,
+    );
+  }
+
+  @Get(':id/claim-status')
+  @UseGuards(JwtAuthGuard)
+  getMyClaimRequest(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') organisationId: string,
+  ) {
+    return this.organisationsService.getMyClaimRequest(
+      request.user.userId,
+      organisationId,
+    );
   }
 
   @Get(':id')

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -94,4 +94,83 @@ export class AdminService {
       recentPartnerships,
     };
   }
+
+  async getClaimRequests() {
+    return this.prisma.organisationClaimRequest.findMany({
+      orderBy: { createdAt: 'asc' },
+      include: {
+        organisation: {
+          select: { id: true, name: true, type: true, country: true },
+        },
+        requester: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
+    });
+  }
+
+  async reviewClaimRequest(
+    claimId: string,
+    adminUserId: string,
+    decision: 'APPROVED' | 'REJECTED',
+    reviewNotes?: string,
+  ) {
+    const claim = await this.prisma.organisationClaimRequest.findUnique({
+      where: { id: claimId },
+    });
+
+    if (!claim) {
+      throw new NotFoundException(
+        'Claim request not found.',
+      );
+    }
+
+    if (claim.status !== 'PENDING') {
+      throw new ConflictException(
+        'This claim request has already been reviewed.',
+      );
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      if (decision === 'APPROVED') {
+        const existingMembership = await tx.organisationMember.findUnique({
+          where: {
+            organisationId_userId: {
+              organisationId: claim.organisationId,
+              userId: claim.userId,
+            },
+          },
+        });
+
+        if (!existingMembership) {
+          await tx.organisationMember.create({
+            data: {
+              organisationId: claim.organisationId,
+              userId: claim.userId,
+              role: 'OWNER',
+            },
+          });
+        }
+      }
+
+      return tx.organisationClaimRequest.update({
+        where: { id: claimId },
+        data: {
+          status: decision,
+          reviewNotes: reviewNotes?.trim() || null,
+          reviewedById: adminUserId,
+          reviewedAt: new Date(),
+        },
+        include: {
+          organisation: {
+            select: { id: true, name: true },
+          },
+          requester: {
+            select: { firstName: true, lastName: true, email: true },
+          },
+        },
+      });
+    });
+  }
+
 }

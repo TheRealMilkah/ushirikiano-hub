@@ -43,6 +43,12 @@ enum OrganisationRole {
   MEMBER
 }
 
+enum OrganisationClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum VerificationDocumentType {
   REGISTRATION_CERTIFICATE
   ACCREDITATION_DOCUMENT
@@ -105,6 +111,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   memberships                   OrganisationMember[]
+  organisationClaims             OrganisationClaimRequest[] @relation("ClaimRequester")
   uploadedVerificationDocuments VerificationDocument[] @relation("DocumentUploader")
   reviewedVerificationDocuments VerificationDocument[] @relation("DocumentReviewer")
   requestedPartnerships         Partnership[] @relation("PartnershipRequester")
@@ -129,6 +136,7 @@ model Organisation {
   updatedAt          DateTime @updatedAt
 
   members               OrganisationMember[]
+  claimRequests          OrganisationClaimRequest[]
   verificationDocuments VerificationDocument[]
   needs                 Need[]
   offers                Offer[]
@@ -326,4 +334,28 @@ model Tender {
   @@index([organisationId, status])
   @@index([category])
   @@index([country])
+}
+
+
+model OrganisationClaimRequest {
+  id             String                  @id @default(uuid()) @db.Uuid
+  organisationId String                  @db.Uuid
+  userId         String                  @db.Uuid
+  fullName       String
+  position       String
+  workEmail      String
+  explanation    String                  @db.Text
+  status         OrganisationClaimStatus @default(PENDING)
+  reviewNotes    String?                 @db.Text
+  reviewedById   String?                 @db.Uuid
+  reviewedAt     DateTime?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  requester    User         @relation("ClaimRequester", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organisationId, userId])
+  @@index([status, createdAt])
+  @@index([organisationId, status])
 }

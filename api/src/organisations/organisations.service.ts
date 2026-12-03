@@ -3,17 +3,20 @@ import {
   ForbiddenException,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 
 import {
   OrganisationRole,
   OrganisationType,
+  OrganisationClaimStatus,
   Prisma,
 } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrganisationDto } from './dto/create-organisation.dto';
 import { UpdateOrganisationDto } from './dto/update-organisation.dto';
+import { CreateClaimRequestDto } from './dto/create-claim-request.dto';
 
 type DirectoryQuery = {
   search?: string;
@@ -257,4 +260,91 @@ export class OrganisationsService {
       data: dto,
     });
   }
+
+  async submitClaimRequest(
+    userId: string,
+    organisationId: string,
+    dto: CreateClaimRequestDto,
+  ) {
+    const organisation = await this.prisma.organisation.findFirst({
+      where: { id: organisationId, isDirectoryListed: true },
+      select: { id: true, name: true },
+    });
+
+    if (!organisation) {
+      throw new NotFoundException('Directory organisation not found.');
+    }
+
+    const membership = await this.prisma.organisationMember.findUnique({
+      where: {
+        organisationId_userId: { organisationId, userId },
+      },
+    });
+
+    if (membership) {
+      throw new ConflictException(
+        'You already have access to this organisation.',
+      );
+    }
+
+    const existing = await this.prisma.organisationClaimRequest.findUnique({
+      where: {
+        organisationId_userId: { organisationId, userId },
+      },
+    });
+
+    if (existing?.status === OrganisationClaimStatus.PENDING) {
+      throw new ConflictException('Your claim request is already under review.');
+    }
+
+    if (existing?.status === OrganisationClaimStatus.APPROVED) {
+      throw new ConflictException('Your claim request has already been approved.');
+    }
+
+    const claim = existing
+      ? await this.prisma.organisationClaimRequest.update({
+          where: { id: existing.id },
+          data: {
+            fullName: dto.fullName.trim(),
+            position: dto.position.trim(),
+            workEmail: dto.workEmail.trim().toLowerCase(),
+            explanation: dto.explanation.trim(),
+            status: OrganisationClaimStatus.PENDING,
+            reviewNotes: null,
+            reviewedById: null,
+            reviewedAt: null,
+          },
+        })
+      : await this.prisma.organisationClaimRequest.create({
+          data: {
+            organisationId,
+            userId,
+            fullName: dto.fullName.trim(),
+            position: dto.position.trim(),
+            workEmail: dto.workEmail.trim().toLowerCase(),
+            explanation: dto.explanation.trim(),
+          },
+        });
+
+    return {
+      message: 'Your organisation claim has been submitted for review.',
+      claim,
+    };
+  }
+
+  async getMyClaimRequest(userId: string, organisationId: string) {
+    return this.prisma.organisationClaimRequest.findUnique({
+      where: {
+        organisationId_userId: { organisationId, userId },
+      },
+      select: {
+        id: true,
+        status: true,
+        reviewNotes: true,
+        createdAt: true,
+        reviewedAt: true,
+      },
+    });
+  }
+
 }

@@ -62,6 +62,56 @@ function readableType(type: string) {
   return organisationTypes.find(([value]) => value === type)?.[1] ?? type.replaceAll('_', ' ')
 }
 
+function ClaimFields({
+  claimForm,
+  setClaimForm,
+  claimSubmitting,
+}: {
+  claimForm: {
+    fullName: string
+    position: string
+    workEmail: string
+    explanation: string
+  }
+  setClaimForm: (value: {
+    fullName: string
+    position: string
+    workEmail: string
+    explanation: string
+  }) => void
+  claimSubmitting: boolean
+}) {
+  return (
+    <>
+      <div className="claim-form-grid">
+        <label>
+          Full name
+          <input required value={claimForm.fullName}
+            onChange={(event) => setClaimForm({ ...claimForm, fullName: event.target.value })} />
+        </label>
+        <label>
+          Position / role
+          <input required value={claimForm.position}
+            onChange={(event) => setClaimForm({ ...claimForm, position: event.target.value })} />
+        </label>
+        <label>
+          Work email
+          <input required type="email" value={claimForm.workEmail}
+            onChange={(event) => setClaimForm({ ...claimForm, workEmail: event.target.value })} />
+        </label>
+      </div>
+      <label>
+        Explain your authority to represent this organisation
+        <textarea required rows={4} value={claimForm.explanation}
+          onChange={(event) => setClaimForm({ ...claimForm, explanation: event.target.value })} />
+      </label>
+      <button type="submit" disabled={claimSubmitting}>
+        {claimSubmitting ? 'Submitting...' : 'Resubmit claim'}
+      </button>
+    </>
+  )
+}
+
 function OrganisationDirectory({ onBack }: { onBack: () => void }) {
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
@@ -71,6 +121,17 @@ function OrganisationDirectory({ onBack }: { onBack: () => void }) {
   const [selected, setSelected] = useState<Organisation | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [claimStatus, setClaimStatus] = useState<any>(null)
+  const [claimForm, setClaimForm] = useState({
+    fullName: '',
+    position: '',
+    workEmail: '',
+    explanation: '',
+  })
+  const [claimSubmitting, setClaimSubmitting] = useState(false)
+  const [claimMessage, setClaimMessage] = useState('')
+
+  const accessToken = localStorage.getItem('ushirikiano_access_token')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -123,6 +184,73 @@ function OrganisationDirectory({ onBack }: { onBack: () => void }) {
       setSelected(profile)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load profile.')
+    }
+  }
+
+  useEffect(() => {
+    if (!selected || !accessToken) {
+      setClaimStatus(null)
+      return
+    }
+
+    let active = true
+
+    async function loadClaimStatus() {
+      try {
+        const response = await fetch(
+          `/api/organisations/${selected!.id}/claim-status`,
+          { headers: { Authorization: `Bearer ${accessToken}` } },
+        )
+
+        if (response.ok) {
+          const result = await response.json()
+          if (active) setClaimStatus(result)
+        }
+      } catch {
+        // Claim status is optional; the public profile remains available.
+      }
+    }
+
+    loadClaimStatus()
+    return () => { active = false }
+  }, [selected?.id, accessToken])
+
+  async function submitClaim(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!selected || !accessToken) return
+
+    setClaimSubmitting(true)
+    setClaimMessage('')
+
+    try {
+      const response = await fetch(
+        `/api/organisations/${selected.id}/claim`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify(claimForm),
+        },
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || 'Unable to submit the claim request.',
+        )
+      }
+
+      setClaimStatus(result.claim ?? result)
+      setClaimMessage('Your claim request has been submitted for review.')
+    } catch (err) {
+      setClaimMessage(
+        err instanceof Error ? err.message : 'Unable to submit your request.',
+      )
+    } finally {
+      setClaimSubmitting(false)
     }
   }
 
@@ -210,6 +338,111 @@ function OrganisationDirectory({ onBack }: { onBack: () => void }) {
                 ? 'This organisation has an account holder on Ushirikiano Hub.'
                 : 'This is a public directory listing. It has not yet been claimed by an organisation representative.'}
             </div>
+
+            {!selected.isClaimed && (
+              <section className="claim-section">
+                <h2>Are you an authorized representative?</h2>
+                <p>
+                  Submit a claim request to manage this organisation’s profile.
+                  Our team will review the information before granting access.
+                </p>
+
+                {!accessToken ? (
+                  <div className="claim-login-notice">
+                    Sign in or create an account to submit an organisation claim.
+                    <a href="#register"> Join the platform →</a>
+                  </div>
+                ) : claimStatus ? (
+                  <div className="claim-status-panel">
+                    <strong>
+                      Claim status: {claimStatus.status || 'Submitted'}
+                    </strong>
+                    <p>
+                      {claimStatus.status === 'PENDING'
+                        ? 'Your request is awaiting administrator review.'
+                        : claimStatus.status === 'REJECTED'
+                          ? 'Your previous request was declined. You may submit a new request below.'
+                          : claimStatus.status === 'APPROVED'
+                            ? 'Your claim has been approved.'
+                            : 'Your request has been received.'}
+                    </p>
+                    {claimStatus.reviewNotes && (
+                      <p className="claim-review-notes">
+                        <strong>Administrator notes:</strong> {claimStatus.reviewNotes}
+                      </p>
+                    )}
+                    {claimStatus.status === 'REJECTED' && (
+                      <form className="claim-form" onSubmit={submitClaim}>
+                        <ClaimFields
+                          claimForm={claimForm}
+                          setClaimForm={setClaimForm}
+                          claimSubmitting={claimSubmitting}
+                        />
+                      </form>
+                    )}
+                  </div>
+                ) : (
+                  <form className="claim-form" onSubmit={submitClaim}>
+                    <div className="claim-form-grid">
+                      <label>
+                        Full name
+                        <input
+                          required
+                          value={claimForm.fullName}
+                          onChange={(event) => setClaimForm({
+                            ...claimForm, fullName: event.target.value,
+                          })}
+                          placeholder="Your full name"
+                        />
+                      </label>
+                      <label>
+                        Position / role
+                        <input
+                          required
+                          value={claimForm.position}
+                          onChange={(event) => setClaimForm({
+                            ...claimForm, position: event.target.value,
+                          })}
+                          placeholder="Your role in the organisation"
+                        />
+                      </label>
+                      <label>
+                        Work email
+                        <input
+                          required
+                          type="email"
+                          value={claimForm.workEmail}
+                          onChange={(event) => setClaimForm({
+                            ...claimForm, workEmail: event.target.value,
+                          })}
+                          placeholder="name@organisation.org"
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      Explain your authority to represent this organisation
+                      <textarea
+                        required
+                        rows={4}
+                        value={claimForm.explanation}
+                        onChange={(event) => setClaimForm({
+                          ...claimForm, explanation: event.target.value,
+                        })}
+                        placeholder="Describe your role and why you are authorized to manage this profile."
+                      />
+                    </label>
+                    <button type="submit" disabled={claimSubmitting}>
+                      {claimSubmitting ? 'Submitting...' : 'Submit claim request'}
+                    </button>
+                  </form>
+                )}
+
+                {claimMessage && (
+                  <div className="claim-feedback">{claimMessage}</div>
+                )}
+              </section>
+            )}
+
             {selected.sourceUrl && (
               <p className="profile-source">
                 <a href={selected.sourceUrl} target="_blank" rel="noreferrer">View source information ↗</a>

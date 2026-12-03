@@ -576,3 +576,126 @@
     padding: 22px 6%;
   }
 }
+
+.claim-section {
+  margin-top: 35px;
+  padding: 28px;
+  border: 1px solid #dce7ec;
+  border-radius: 8px;
+  background: white;
+}
+
+.claim-section h2 {
+  margin: 0 0 9px;
+  color: var(--navy);
+  font-size: 20px;
+}
+
+.claim-section > p,
+.claim-status-panel p {
+  color: var(--body-text);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.claim-login-notice,
+.claim-status-panel {
+  margin-top: 20px;
+  padding: 17px;
+  border-radius: 6px;
+  background: #edf5f8;
+  color: var(--navy);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.claim-login-notice a {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.claim-status-panel strong {
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.claim-form {
+  display: grid;
+  gap: 17px;
+  margin-top: 22px;
+}
+
+.claim-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.claim-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.claim-form input,
+.claim-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #dce5eb;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  font-size: 12px;
+}
+
+.claim-form textarea {
+  resize: vertical;
+}
+
+.claim-form button {
+  justify-self: start;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--teal);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.claim-form button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.claim-feedback {
+  margin-top: 15px;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 650px) {
+  .claim-section {
+    padding: 20px;
+  }
+
+  .claim-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.claim-review-notes {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 3px solid #00A19A;
+  border-radius: 4px;
+  background: #eef7f8;
+  color: #0A2A44;
+  line-height: 1.6;
+}
