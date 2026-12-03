@@ -91,7 +91,7 @@ function AdminFundingManagement({ token }: { token: string }) {
     try {
       const [opportunityResponse, organisationResponse] = await Promise.all([
         fetch('/api/admin/funding-opportunities', { headers }),
-        fetch('/api/organisations/directory?limit=100'),
+        fetch('/api/organisations/directory?page=1&limit=50'),
       ])
 
       const opportunityResult = await opportunityResponse.json()
@@ -102,7 +102,7 @@ function AdminFundingManagement({ token }: { token: string }) {
       }
 
       if (!organisationResponse.ok) {
-        throw new Error('Unable to load the organisation directory.')
+        throw new Error(organisationResult.message || 'Unable to load the organisation directory.')
       }
 
       setOpportunities(
@@ -111,11 +111,31 @@ function AdminFundingManagement({ token }: { token: string }) {
           : opportunityResult.data ?? [],
       )
 
-      const organisationRows = Array.isArray(organisationResult)
+      const firstPageRows = Array.isArray(organisationResult)
         ? organisationResult
         : organisationResult.data ?? organisationResult.organisations ?? []
 
-      setOrganisations(organisationRows)
+      const totalPages = organisationResult.pagination?.totalPages ?? 1
+
+      const remainingResponses = await Promise.all(
+        Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) =>
+          fetch(`/api/organisations/directory?page=${index + 2}&limit=50`),
+        ),
+      )
+
+      const remainingResults = await Promise.all(
+        remainingResponses.map(async (response) => {
+          const result = await response.json()
+          if (!response.ok) {
+            throw new Error(result.message || 'Unable to load more organisations.')
+          }
+          return Array.isArray(result)
+            ? result
+            : result.data ?? result.organisations ?? []
+        }),
+      )
+
+      setOrganisations([...firstPageRows, ...remainingResults.flat()])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load funding data.')
     } finally {
