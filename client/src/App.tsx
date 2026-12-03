@@ -5,6 +5,7 @@ import OrganisationDirectory from './OrganisationDirectory'
 import FundingOpportunities from './FundingOpportunities'
 import Tenders from './Tenders'
 import Marketplace from './Marketplace'
+import ResourcesCentre from './ResourcesCentre'
 
 const services = [
   {
@@ -62,6 +63,7 @@ function App() {
   const [showFunding, setShowFunding] = useState(false)
   const [showTenders, setShowTenders] = useState(false)
   const [showMarketplace, setShowMarketplace] = useState(false)
+  const [showResources, setShowResources] = useState(false)
 
   function handleNavigation(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement
@@ -70,6 +72,13 @@ function App() {
     if (!anchor) return
 
     const href = anchor.getAttribute('href')
+
+    if (href === '#resources') {
+      event.preventDefault()
+      setShowResources(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
 
     if (href === '#tenders') {
       event.preventDefault()
@@ -122,6 +131,8 @@ function App() {
         <Tenders onBack={() => setShowTenders(false)} />
       ) : showMarketplace ? (
         <Marketplace onBack={() => setShowMarketplace(false)} />
+      ) : showResources ? (
+        <ResourcesCentre onBack={() => setShowResources(false)} />
       ) : (
         <>
       <header className="site-header">
@@ -138,6 +149,7 @@ function App() {
           <a href="#funding" className="nav-link">Opportunities</a>
           <a href="#tenders" className="nav-link">Tenders</a>
           <a href="#marketplace" className="nav-link">Marketplace</a>
+          <a href="#resources" className="nav-link">Resources</a>
           <a href="#how-it-works" className="nav-link">How it works</a>
           <a href="#about" className="nav-link">About</a>
         </nav>
