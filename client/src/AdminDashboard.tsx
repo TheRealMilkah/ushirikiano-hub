@@ -616,11 +616,295 @@ function AdminPartnershipManagement({ token }: { token: string }) {
   )
 }
 
+
+type ManagedUser = {
+  id: string
+  firstName: string
+  lastName: string
+  email: string
+  platformRole: 'USER' | 'ADMIN'
+  isActive: boolean
+  createdAt: string
+  _count?: { memberships: number }
+}
+
+type ManagedUserDetails = ManagedUser & {
+  updatedAt: string
+  memberships: {
+    id: string
+    role: string
+    joinedAt: string
+    organisation: {
+      id: string
+      name: string
+      type: string
+      country: string
+    }
+  }[]
+}
+
+function AdminUserManagement({ token }: { token: string }) {
+  const [users, setUsers] = useState<ManagedUser[]>([])
+  const [selectedUser, setSelectedUser] = useState<ManagedUserDetails | null>(null)
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [actionLoading, setActionLoading] = useState('')
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  const loadUsers = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const params = new URLSearchParams()
+      if (search.trim()) params.set('q', search.trim())
+      if (roleFilter) params.set('role', roleFilter)
+      if (statusFilter) params.set('status', statusFilter)
+
+      const response = await fetch(`/api/admin/users?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) throw new Error('Unable to load users.')
+      const result: ManagedUser[] = await response.json()
+      setUsers(result)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load users.')
+    } finally {
+      setLoading(false)
+    }
+  }, [token, search, roleFilter, statusFilter])
+
+  useEffect(() => {
+    void loadUsers()
+  }, [loadUsers])
+
+  const loadUserDetails = async (id: string) => {
+    setError('')
+    setMessage('')
+    try {
+      const response = await fetch(`/api/admin/users/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) throw new Error('Unable to load user details.')
+      setSelectedUser(await response.json())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load user details.')
+    }
+  }
+
+  const updateRole = async (user: ManagedUser) => {
+    const nextRole = user.platformRole === 'ADMIN' ? 'USER' : 'ADMIN'
+    const action = `role-${user.id}`
+    if (!window.confirm(`Change ${user.firstName} ${user.lastName}'s role to ${nextRole}?`)) return
+
+    setActionLoading(action)
+    setError('')
+    setMessage('')
+    try {
+      const response = await fetch(`/api/admin/users/${user.id}/role`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ role: nextRole }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message || 'Unable to update user role.')
+      setMessage(`User role updated to ${nextRole}.`)
+      await loadUsers()
+      if (selectedUser?.id === user.id) await loadUserDetails(user.id)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update user role.')
+    } finally {
+      setActionLoading('')
+    }
+  }
+
+  const updateStatus = async (user: ManagedUser) => {
+    const nextStatus = !user.isActive
+    const action = `status-${user.id}`
+    const actionLabel = nextStatus ? 'activate' : 'deactivate'
+    if (!window.confirm(`Are you sure you want to ${actionLabel} ${user.firstName} ${user.lastName}'s account?`)) return
+
+    setActionLoading(action)
+    setError('')
+    setMessage('')
+    try {
+      const response = await fetch(`/api/admin/users/${user.id}/status`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ isActive: nextStatus }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message || 'Unable to update account status.')
+      setMessage(`Account ${nextStatus ? 'activated' : 'deactivated'} successfully.`)
+      await loadUsers()
+      if (selectedUser?.id === user.id) await loadUserDetails(user.id)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update account status.')
+    } finally {
+      setActionLoading('')
+    }
+  }
+
+  const activeCount = users.filter((user) => user.isActive).length
+  const adminCount = users.filter((user) => user.platformRole === 'ADMIN').length
+
+  return (
+    <section className="admin-users-section">
+      <div className="admin-section-heading">
+        <div>
+          <h2>User management</h2>
+          <p>Review registered accounts, manage platform roles and control account access.</p>
+        </div>
+        <button className="admin-refresh-button" onClick={() => void loadUsers()} disabled={loading}>
+          {loading ? 'Loading...' : '↻ Refresh users'}
+        </button>
+      </div>
+
+      <div className="admin-user-stats">
+        <div className="admin-user-stat">
+          <span>Total users shown</span>
+          <strong>{users.length}</strong>
+        </div>
+        <div className="admin-user-stat">
+          <span>Active accounts</span>
+          <strong>{activeCount}</strong>
+        </div>
+        <div className="admin-user-stat">
+          <span>Administrators</span>
+          <strong>{adminCount}</strong>
+        </div>
+      </div>
+
+      <div className="admin-user-filters">
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search by name or email..."
+          aria-label="Search users"
+        />
+        <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} aria-label="Filter by role">
+          <option value="">All roles</option>
+          <option value="USER">User</option>
+          <option value="ADMIN">Administrator</option>
+        </select>
+        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by account status">
+          <option value="">All account statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      {error && <div className="admin-error" role="alert">{error}</div>}
+      {message && <div className="admin-review-success">{message}</div>}
+
+      {selectedUser && (
+        <div className="admin-user-detail">
+          <div className="admin-user-detail-heading">
+            <div>
+              <span className="admin-eyebrow">USER PROFILE</span>
+              <h3>{selectedUser.firstName} {selectedUser.lastName}</h3>
+              <p>{selectedUser.email}</p>
+            </div>
+            <button className="admin-secondary-button" onClick={() => setSelectedUser(null)}>
+              Close details
+            </button>
+          </div>
+          <div className="admin-user-detail-meta">
+            <span>Role: <strong>{selectedUser.platformRole}</strong></span>
+            <span>Status: <strong>{selectedUser.isActive ? 'Active' : 'Inactive'}</strong></span>
+            <span>Registered: <strong>{formatDate(selectedUser.createdAt)}</strong></span>
+            <span>Last updated: <strong>{formatDate(selectedUser.updatedAt)}</strong></span>
+          </div>
+          <h4>Organisation memberships ({selectedUser.memberships.length})</h4>
+          {selectedUser.memberships.length ? (
+            <div className="admin-user-memberships">
+              {selectedUser.memberships.map((membership) => (
+                <div className="admin-user-membership" key={membership.id}>
+                  <strong>{membership.organisation.name}</strong>
+                  <span>{membership.organisation.type} · {membership.organisation.country}</span>
+                  <small>{membership.role} · Joined {formatDate(membership.joinedAt)}</small>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="admin-user-empty">This user has no organisation memberships.</p>
+          )}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="admin-loading">Loading user accounts...</div>
+      ) : users.length === 0 ? (
+        <div className="admin-user-empty">No users match the selected filters.</div>
+      ) : (
+        <div className="admin-user-table-wrap">
+          <table className="admin-user-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Platform role</th>
+                <th>Account status</th>
+                <th>Organisations</th>
+                <th>Registered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user.id}>
+                  <td>
+                    <strong>{user.firstName} {user.lastName}</strong>
+                    <span>{user.email}</span>
+                  </td>
+                  <td><span className={`admin-user-role ${user.platformRole.toLowerCase()}`}>{user.platformRole}</span></td>
+                  <td><span className={`admin-user-status ${user.isActive ? 'active' : 'inactive'}`}>{user.isActive ? 'Active' : 'Inactive'}</span></td>
+                  <td>{user._count?.memberships ?? 0}</td>
+                  <td>{formatDate(user.createdAt)}</td>
+                  <td>
+                    <div className="admin-user-actions">
+                      <button className="admin-user-action" onClick={() => void loadUserDetails(user.id)}>
+                        View
+                      </button>
+                      <button
+                        className="admin-user-action"
+                        disabled={actionLoading !== ''}
+                        onClick={() => void updateRole(user)}
+                      >
+                        {actionLoading === `role-${user.id}` ? 'Saving...' : user.platformRole === 'ADMIN' ? 'Remove admin' : 'Make admin'}
+                      </button>
+                      <button
+                        className={`admin-user-action ${user.isActive ? 'danger' : 'success'}`}
+                        disabled={actionLoading !== ''}
+                        onClick={() => void updateStatus(user)}
+                      >
+                        {actionLoading === `status-${user.id}` ? 'Saving...' : user.isActive ? 'Deactivate' : 'Activate'}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources' | 'partnerships'>('dashboard')
+  const [activeSection, setActiveSection] = useState<'dashboard' | 'claims' | 'resources' | 'partnerships' | 'users'>('dashboard')
   const [claims, setClaims] = useState<OrganisationClaim[]>([])
   const [claimsLoading, setClaimsLoading] = useState(false)
   const [claimsError, setClaimsError] = useState('')
@@ -745,10 +1029,14 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
             <span>▦</span> Dashboard
           </button>
           <div className="admin-sidebar-label admin-sidebar-section">MANAGEMENT</div>
-          <div className="admin-side-link disabled">
+          <button
+            className={`admin-side-link ${activeSection === 'users' ? 'active' : ''}`}
+            type="button"
+            onClick={() => setActiveSection('users')}
+          >
             <span>◎</span> Users
-            <small>Coming next</small>
-          </div>
+            <small>Management</small>
+          </button>
           <button
             className={`admin-side-link ${activeSection === 'claims' ? 'active' : ''}`}
             type="button"
@@ -812,6 +1100,8 @@ function AdminDashboard({ token, onBack, onLogout }: AdminDashboardProps) {
 
           {loading && !data ? (
             <div className="admin-loading">Loading platform information...</div>
+          ) : activeSection === 'users' ? (
+            <AdminUserManagement token={token} />
           ) : activeSection === 'resources' ? (
             <AdminResourceManagement token={token} />
           ) : activeSection === 'partnerships' ? (

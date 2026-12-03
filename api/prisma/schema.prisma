@@ -107,6 +107,7 @@ model User {
   firstName    String
   lastName     String
   platformRole  PlatformRole @default(USER)
+  isActive      Boolean       @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

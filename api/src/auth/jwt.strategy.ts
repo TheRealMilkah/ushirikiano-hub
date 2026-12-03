@@ -28,11 +28,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         id: true,
         email: true,
         platformRole: true,
+        isActive: true,
       },
     });
 
     if (!user) {
       throw new UnauthorizedException('Account not found.');
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException('This account is inactive.');
     }
 
     return {

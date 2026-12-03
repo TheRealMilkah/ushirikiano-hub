@@ -173,4 +173,147 @@ export class AdminService {
     });
   }
 
+
+  async getUsers(
+    search?: string,
+    role?: 'USER' | 'ADMIN',
+    status?: 'active' | 'inactive',
+  ) {
+    const q = search?.trim();
+
+    return this.prisma.user.findMany({
+      where: {
+        ...(q ? {
+          OR: [
+            { firstName: { contains: q, mode: 'insensitive' as const } },
+            { lastName: { contains: q, mode: 'insensitive' as const } },
+            { email: { contains: q, mode: 'insensitive' as const } },
+          ],
+        } : {}),
+        ...(role ? { platformRole: role } : {}),
+        ...(status ? { isActive: status === 'active' } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        platformRole: true,
+        isActive: true,
+        createdAt: true,
+        _count: {
+          select: { memberships: true },
+        },
+      },
+    });
+  }
+
+  async getUserDetails(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        platformRole: true,
+        isActive: true,
+        createdAt: true,
+        updatedAt: true,
+        memberships: {
+          orderBy: { joinedAt: 'desc' },
+          select: {
+            id: true,
+            role: true,
+            joinedAt: true,
+            organisation: {
+              select: { id: true, name: true, type: true, country: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    return user;
+  }
+
+  async updateUserRole(
+    userId: string,
+    adminUserId: string,
+    role: 'USER' | 'ADMIN',
+  ) {
+    if (userId === adminUserId) {
+      throw new ConflictException('You cannot change your own administrator role.');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    if (user.platformRole === 'ADMIN' && role === 'USER') {
+      const adminCount = await this.prisma.user.count({
+        where: { platformRole: 'ADMIN' },
+      });
+      if (adminCount <= 1) {
+        throw new ConflictException('The last administrator cannot be demoted.');
+      }
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { platformRole: role },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        platformRole: true,
+        isActive: true,
+      },
+    });
+  }
+
+  async updateUserStatus(
+    userId: string,
+    adminUserId: string,
+    isActive: boolean,
+  ) {
+    if (userId === adminUserId && !isActive) {
+      throw new ConflictException('You cannot deactivate your own account.');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    if (user.platformRole === 'ADMIN' && !isActive) {
+      const activeAdminCount = await this.prisma.user.count({
+        where: { platformRole: 'ADMIN', isActive: true },
+      });
+      if (activeAdminCount <= 1) {
+        throw new ConflictException('The last active administrator cannot be deactivated.');
+      }
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { isActive },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        platformRole: true,
+        isActive: true,
+      },
+    });
+  }
+
 }
