@@ -197,7 +197,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--navy);
+  color: #A8D0E6;
   font-size: 12px;
   font-weight: 700;
 }
@@ -936,5 +936,247 @@
   .process-step {
     grid-template-columns: 30px 1fr 15px;
     gap: 10px;
+  }
+}
+
+
+
+/* =====================================================
+   USHIRIKIANO HUB - UNIFIED NAVY AND TEAL THEME
+   ===================================================== */
+
+#root,
+.app-shell,
+.app-shell > main {
+  background: #051C2C;
+  color: #FFFFFF;
+}
+
+.app-shell {
+  overflow-x: hidden;
+}
+
+/* Navigation */
+.site-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(16px, 2vw, 30px);
+  width: 100%;
+  height: 76px;
+  padding: 0 clamp(24px, 4vw, 64px);
+  background: #051C2C;
+}
+
+.brand {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.brand-name {
+  color: #FFFFFF;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.main-nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.15vw, 16px);
+}
+
+.nav-link {
+  flex-shrink: 0;
+  color: #C5D5DF;
+  font-size: clamp(10px, .95vw, 12px);
+  white-space: nowrap;
+}
+
+.header-actions {
+  flex-shrink: 0;
+  gap: 16px;
+}
+
+.login-link {
+  white-space: nowrap;
+}
+
+.button-small {
+  white-space: nowrap;
+  padding-right: 13px;
+  padding-left: 13px;
+}
+
+/* Homepage background */
+.hero-section {
+  background:
+    radial-gradient(ellipse at 85% 48%, rgba(0, 161, 154, .16), transparent 43%),
+    #051C2C;
+}
+
+.hero-content h1,
+.section-heading h2,
+.about-content h2 {
+  color: #FFFFFF;
+}
+
+.hero-description,
+.hero-note,
+.section-heading > p,
+.about-content p {
+  color: #C5D5DF;
+}
+
+/* Organisation illustration */
+.network-card {
+  background: #0A2A44;
+  border: 1px solid rgba(168, 208, 230, .25);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .2);
+}
+
+.network-card strong,
+.network-main strong {
+  color: #FFFFFF;
+}
+
+.network-card small,
+.network-card > span:not(.network-icon),
+.visual-caption {
+  color: #C5D5DF;
+}
+
+.school-icon,
+.business-icon,
+.ngo-icon,
+.partner-icon {
+  background: rgba(168, 208, 230, .15);
+  color: #A8D0E6;
+}
+
+/* Platform purpose and service cards */
+.trust-strip {
+  background: #0A2A44;
+}
+
+.opportunities-section {
+  background: #051C2C;
+}
+
+.service-card {
+  background: #0A2A44;
+  border: 1px solid rgba(168, 208, 230, .22);
+  box-shadow: none;
+}
+
+.service-card h3 {
+  color: #FFFFFF;
+}
+
+.service-card p {
+  color: #C5D5DF;
+}
+
+.service-card:hover {
+  border-color: rgba(0, 161, 154, .65);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, .2);
+}
+
+.service-icon,
+.note-icon {
+  background: rgba(0, 161, 154, .18);
+  color: #00A19A;
+}
+
+.service-number {
+  color: #A8D0E6;
+}
+
+/* Process section */
+.how-section {
+  background: #0A2A44;
+}
+
+/* About section */
+.about-section {
+  background: #051C2C;
+  border-top: 1px solid rgba(168, 208, 230, .16);
+}
+
+.about-mark {
+  background: #00A19A;
+  color: #FFFFFF;
+}
+
+/* Closing section and footer */
+.closing-section {
+  background: #0A2A44;
+}
+
+.site-footer {
+  background: #051C2C;
+  border-top: 1px solid rgba(168, 208, 230, .18);
+}
+
+/* Consistent buttons */
+.button-light {
+  background: #00A19A;
+  border-color: #00A19A;
+  color: #FFFFFF;
+}
+
+.button-light:hover {
+  background: #008A84;
+  border-color: #008A84;
+  color: #FFFFFF;
+}
+
+/* Responsive desktop navigation */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .site-header {
+    padding-right: 24px;
+    padding-left: 24px;
+    column-gap: 15px;
+  }
+
+  .main-nav {
+    gap: 10px;
+  }
+
+  .nav-link {
+    font-size: 10px;
+  }
+
+  .header-actions {
+    display: none;
+  }
+
+  .mobile-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+}
+
+/* Mobile navigation */
+@media (max-width: 760px) {
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 0 5%;
+  }
+
+  .main-nav,
+  .header-actions {
+    display: none;
+  }
+
+  .mobile-start {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
   }
 }

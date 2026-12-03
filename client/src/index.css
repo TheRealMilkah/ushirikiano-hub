@@ -3,7 +3,7 @@
 :root {
   font-family: 'Work Sans', sans-serif;
   color: #051C2C;
-  background: #FFFFFF;
+  background: #051C2C;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,8 +14,8 @@
   --teal: #00A19A;
   --light-blue: #A8D0E6;
   --yellow: #FFCC00;
-  --background: #F2F2F2;
-  --body-text: #5A6D7E;
+  --background: #051C2C;
+  --body-text: #C5D5DF;
   --white: #FFFFFF;
 }
 
