@@ -65,51 +65,43 @@ function App() {
   const [showMarketplace, setShowMarketplace] = useState(false)
   const [showResources, setShowResources] = useState(false)
 
+  function openSection(section: string) {
+    setAuthMode(null)
+    setShowDirectory(section === 'directory')
+    setShowFunding(section === 'funding')
+    setShowTenders(section === 'tenders')
+    setShowMarketplace(section === 'marketplace')
+    setShowResources(section === 'resources')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
   function handleNavigation(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement
     const anchor = target.closest('a')
-
     if (!anchor) return
 
     const href = anchor.getAttribute('href')
-
-    if (href === '#resources') {
-      event.preventDefault()
-      setShowResources(true)
-      window.scrollTo({ top: 0, behavior: 'instant' })
-      return
+    const sections: Record<string, string> = {
+      '#resources': 'resources',
+      '#tenders': 'tenders',
+      '#marketplace': 'marketplace',
+      '#funding': 'funding',
+      '#directory': 'directory',
     }
 
-    if (href === '#tenders') {
+    if (href && sections[href]) {
       event.preventDefault()
-      setShowTenders(true)
-      window.scrollTo({ top: 0, behavior: 'instant' })
-      return
-    }
-
-    if (href === '#marketplace') {
-      event.preventDefault()
-      setShowMarketplace(true)
-      window.scrollTo({ top: 0, behavior: 'instant' })
-      return
-    }
-
-    if (href === '#funding') {
-      event.preventDefault()
-      setShowFunding(true)
-      window.scrollTo({ top: 0, behavior: 'instant' })
-      return
-    }
-
-    if (href === '#directory') {
-      event.preventDefault()
-      setShowDirectory(true)
-      window.scrollTo({ top: 0, behavior: 'instant' })
+      openSection(sections[href])
       return
     }
 
     if (href === '#login' || href === '#register') {
       event.preventDefault()
+      setShowDirectory(false)
+      setShowFunding(false)
+      setShowTenders(false)
+      setShowMarketplace(false)
+      setShowResources(false)
       setAuthMode(href === '#register' ? 'register' : 'login')
       window.scrollTo({ top: 0, behavior: 'instant' })
     }

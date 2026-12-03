@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import './AuthPage.css'
 import AdminDashboard from './AdminDashboard'
+import UserDashboard from './UserDashboard'
 
 export type AuthMode = 'login' | 'register'
 
@@ -85,6 +86,7 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
   )
   const [user, setUser] = useState<User | null>(getSavedUser)
   const [showAdmin, setShowAdmin] = useState(false)
+  const [showUserDashboard, setShowUserDashboard] = useState(false)
   const [organisations, setOrganisations] = useState<Organisation[]>([])
   const [loadingOrganisations] = useState(false)
   const [view, setView] = useState<'account' | 'form' | 'created'>('account')
@@ -138,6 +140,7 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
         const result = await response.json()
         if (active) {
           setOrganisations(Array.isArray(result) ? result : [])
+          setShowUserDashboard(profile.platformRole !== 'ADMIN')
         }
       })
       .catch(() => {
@@ -314,6 +317,16 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
     )
   }
 
+  if (token && user && showUserDashboard && user.platformRole !== 'ADMIN') {
+    return (
+      <UserDashboard
+        token={token}
+        onBack={() => setShowUserDashboard(false)}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
   if (token && user) {
     return (
       <main className="auth-page">
@@ -336,6 +349,16 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
                 Your Ushirikiano Hub account is ready.
               </p>
               <p className="auth-account-email">{user.email}</p>
+
+              {user.platformRole !== 'ADMIN' && (
+                <button
+                  className="auth-submit admin-entry"
+                  type="button"
+                  onClick={() => setShowUserDashboard(true)}
+                >
+                  Open user dashboard <span>→</span>
+                </button>
+              )}
 
               {user.platformRole === 'ADMIN' && (
                 <button

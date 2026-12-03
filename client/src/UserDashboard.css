@@ -1,0 +1,271 @@
+.user-dashboard {
+  min-height: 100vh;
+  background: #f4f7f9;
+  color: #051c2c;
+  padding: 0 5.5% 48px;
+  font-family: 'Work Sans', sans-serif;
+}
+
+.dashboard-header {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #dce5eb;
+}
+
+.dashboard-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #051c2c;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.dashboard-brand > span:last-child > span { color: #00a19a; }
+
+.dashboard-brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: #051c2c;
+  color: white;
+  border-radius: 7px;
+}
+
+.dashboard-header-actions { display: flex; gap: 10px; }
+
+.dashboard-header-actions button,
+.dashboard-empty button,
+.dashboard-error button {
+  border: 0;
+  border-radius: 5px;
+  padding: 11px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-secondary-button {
+  color: #051c2c;
+  background: #e5edf2;
+}
+
+.dashboard-logout {
+  color: white;
+  background: #051c2c;
+}
+
+.dashboard-welcome {
+  padding: 48px 0 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+}
+
+.dashboard-eyebrow {
+  color: #008c86;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.dashboard-welcome h1 {
+  margin: 10px 0;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 600;
+}
+
+.dashboard-welcome p { margin: 0; color: #637583; line-height: 1.6; }
+
+.dashboard-welcome > a,
+.dashboard-section-heading > a {
+  color: #008c86;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.dashboard-stat,
+.dashboard-panel {
+  background: white;
+  border: 1px solid #e1e9ee;
+  border-radius: 8px;
+}
+
+.dashboard-stat { padding: 20px; }
+.dashboard-stat span { display: block; color: #637583; font-size: 13px; }
+.dashboard-stat strong { display: block; margin-top: 10px; font-size: 30px; color: #051c2c; }
+
+.dashboard-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.dashboard-panel { padding: 24px; min-width: 0; }
+
+.dashboard-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.dashboard-section-heading h2,
+.dashboard-shortcuts h2 {
+  margin: 6px 0 0;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.dashboard-section-heading > a { font-size: 12px; }
+
+.dashboard-organisation-list,
+.dashboard-activity-list,
+.dashboard-partnership-list { display: grid; }
+
+.dashboard-organisation,
+.dashboard-activity,
+.dashboard-partnership {
+  padding: 16px 0;
+  border-top: 1px solid #e9eef1;
+}
+
+.dashboard-organisation-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-organisation h3,
+.dashboard-activity h3,
+.dashboard-partnership h3,
+.dashboard-empty h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.dashboard-organisation p,
+.dashboard-activity p,
+.dashboard-partnership p {
+  margin: 6px 0 0;
+  color: #71818c;
+  font-size: 12px;
+}
+
+.dashboard-role,
+.dashboard-activity-type,
+.dashboard-status {
+  align-self: start;
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: #eaf5f4;
+  color: #007c76;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dashboard-organisation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+  color: #657784;
+  font-size: 11px;
+}
+
+.dashboard-shortcuts h2 { margin-bottom: 17px; }
+
+.dashboard-shortcuts > a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid #e9eef1;
+  color: #233b4b;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard-shortcuts > a b { color: #00a19a; }
+
+.dashboard-empty { padding: 22px 0 8px; }
+.dashboard-empty p,
+.dashboard-muted { color: #71818c; font-size: 13px; line-height: 1.6; }
+.dashboard-empty button { margin-top: 8px; background: #00a19a; color: white; }
+
+.dashboard-activity,
+.dashboard-partnership {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dashboard-activity > div,
+.dashboard-partnership > div { min-width: 0; flex: 1; }
+
+.dashboard-status { white-space: nowrap; }
+.status-accepted { background: #e5f4eb; color: #247747; }
+.status-rejected { background: #fbeaea; color: #a23d3d; }
+.status-pending { background: #fff4d9; color: #88620a; }
+
+.dashboard-footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 24px;
+  color: #71818c;
+  font-size: 12px;
+}
+
+.dashboard-footer button {
+  border: 0;
+  background: transparent;
+  color: #008c86;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-loading,
+.dashboard-error { padding: 80px 20px; text-align: center; }
+.dashboard-error p { color: #71818c; }
+.dashboard-error button { background: #00a19a; color: white; }
+
+@media (max-width: 850px) {
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-main-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .user-dashboard { padding: 0 18px 32px; }
+  .dashboard-header { align-items: flex-start; padding: 18px 0; gap: 15px; }
+  .dashboard-header-actions { flex-direction: column; }
+  .dashboard-header-actions button { padding: 8px 10px; font-size: 11px; }
+  .dashboard-welcome { align-items: flex-start; flex-direction: column; padding-top: 35px; }
+  .dashboard-stats { gap: 9px; }
+  .dashboard-stat { padding: 14px; }
+  .dashboard-stat strong { font-size: 25px; }
+  .dashboard-panel { padding: 17px; }
+  .dashboard-section-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-activity, .dashboard-partnership { align-items: flex-start; flex-wrap: wrap; }
+}

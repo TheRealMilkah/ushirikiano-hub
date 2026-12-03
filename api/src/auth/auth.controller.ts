@@ -46,4 +46,20 @@ export class AuthController {
   ) {
     return request.user;
   }
+
+  @Get('dashboard')
+  @UseGuards(JwtAuthGuard)
+  getDashboard(
+    @Req()
+    request: Request & {
+      user: {
+        userId: string;
+        email: string;
+        platformRole: PlatformRole;
+      };
+    },
+  ) {
+    return this.authService.getDashboard(request.user.userId);
+  }
+
 }
