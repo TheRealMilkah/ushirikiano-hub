@@ -1,0 +1,117 @@
+.disclaimer-page {
+  min-height: 100vh;
+  background: #f4f8fb;
+  color: #051c2c;
+  padding: 48px 24px 72px;
+}
+
+.disclaimer-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.disclaimer-back {
+  border: 0;
+  background: transparent;
+  color: #008f89;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 0;
+  margin-bottom: 32px;
+}
+
+.disclaimer-back:hover {
+  color: #051c2c;
+}
+
+.disclaimer-heading {
+  padding: 42px;
+  margin-bottom: 28px;
+  border-radius: 16px;
+  background: #051c2c;
+  color: #ffffff;
+}
+
+.disclaimer-eyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #8ddbd5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.disclaimer-heading h1 {
+  max-width: 700px;
+  margin: 0 0 16px;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.15;
+}
+
+.disclaimer-heading p {
+  margin: 0;
+  color: #c5d7e3;
+  font-size: 14px;
+}
+
+.disclaimer-container section {
+  padding: 28px 32px;
+  margin-bottom: 14px;
+  border: 1px solid #dce7ed;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.disclaimer-container section h2 {
+  margin: 0 0 14px;
+  color: #0a2a44;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.disclaimer-container section p {
+  margin: 0 0 12px;
+  color: #405466;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.disclaimer-container section p:last-child {
+  margin-bottom: 0;
+}
+
+.disclaimer-notice {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border-left: 4px solid #00a19a;
+  border-radius: 8px;
+  background: #e7f5f4;
+  color: #294b57;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.bottom-back {
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .disclaimer-page {
+    padding: 28px 16px 48px;
+  }
+
+  .disclaimer-heading {
+    padding: 28px 22px;
+  }
+
+  .disclaimer-container section {
+    padding: 22px 20px;
+  }
+
+  .disclaimer-container section h2 {
+    font-size: 17px;
+  }
+}

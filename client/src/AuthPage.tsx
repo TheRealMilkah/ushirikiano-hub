@@ -77,6 +77,7 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [checkingSession, setCheckingSession] = useState(true)
@@ -164,6 +165,11 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
+
+    if (mode === 'register' && !acceptedTerms) {
+      setError('Please read and accept the Platform Disclaimer and Terms of Use.')
+      return
+    }
 
     if (mode === 'register' && password !== confirmPassword) {
       setError('Your passwords do not match.')
@@ -543,8 +549,7 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
                 </p>
 
                 {error && <div className="auth-error" role="alert">{error}</div>}
-
-                <button className="auth-submit" type="submit" disabled={loading}>
+<button className="auth-submit" type="submit" disabled={loading}>
                   {loading ? 'Creating profile...' : 'Create organisation profile'}
                   {!loading && <span>→</span>}
                 </button>
@@ -720,6 +725,21 @@ function AuthPage({ mode, onModeChange, onBack }: AuthPageProps) {
               />
             </label>
           )}
+
+                {registering && (
+                  <label className="auth-terms">
+                    <input
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(event) => setAcceptedTerms(event.target.checked)}
+                      required
+                    />
+                    <span>
+                      I have read and agree to the{' '}
+                      <a href="#disclaimer">Platform Disclaimer and Terms of Use</a>.
+                    </span>
+                  </label>
+                )}
 
           {error && <div className="auth-error" role="alert">{error}</div>}
 

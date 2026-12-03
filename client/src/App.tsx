@@ -6,6 +6,7 @@ import FundingOpportunities from './FundingOpportunities'
 import Tenders from './Tenders'
 import Marketplace from './Marketplace'
 import ResourcesCentre from './ResourcesCentre'
+import Disclaimer from './Disclaimer'
 
 const services = [
   {
@@ -64,6 +65,7 @@ function App() {
   const [showTenders, setShowTenders] = useState(false)
   const [showMarketplace, setShowMarketplace] = useState(false)
   const [showResources, setShowResources] = useState(false)
+  const [showDisclaimer, setShowDisclaimer] = useState(false)
 
   function openSection(section: string) {
     setAuthMode(null)
@@ -72,6 +74,7 @@ function App() {
     setShowTenders(section === 'tenders')
     setShowMarketplace(section === 'marketplace')
     setShowResources(section === 'resources')
+    setShowDisclaimer(section === 'disclaimer')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
@@ -87,6 +90,7 @@ function App() {
       '#marketplace': 'marketplace',
       '#funding': 'funding',
       '#directory': 'directory',
+      '#disclaimer': 'disclaimer',
     }
 
     if (href && sections[href]) {
@@ -102,6 +106,7 @@ function App() {
       setShowTenders(false)
       setShowMarketplace(false)
       setShowResources(false)
+      setShowDisclaimer(false)
       setAuthMode(href === '#register' ? 'register' : 'login')
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
@@ -125,6 +130,8 @@ function App() {
         <Marketplace onBack={() => setShowMarketplace(false)} />
       ) : showResources ? (
         <ResourcesCentre onBack={() => setShowResources(false)} />
+      ) : showDisclaimer ? (
+        <Disclaimer onBack={() => setShowDisclaimer(false)} />
       ) : (
         <>
       <header className="site-header">
@@ -344,6 +351,9 @@ function App() {
         </section>
       </main>
 
+      
+        </>
+      )}
       <footer className="site-footer">
         <a className="brand footer-brand" href="#home">
           <span className="brand-mark">U</span>
@@ -352,10 +362,9 @@ function App() {
           </span>
         </a>
         <p>Connecting organisations. Coordinating contributions. Creating progress.</p>
+        <div className="footer-links"><a href="#disclaimer">Disclaimer &amp; Terms of Use</a></div>
         <span className="footer-copy">© 2026 Ushirikiano Hub</span>
       </footer>
-        </>
-      )}
     </div>
   )
 }
