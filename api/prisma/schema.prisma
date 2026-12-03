@@ -72,6 +72,14 @@ enum OfferStatus {
   CANCELLED
 }
 
+enum FundingOpportunityStatus {
+  DRAFT
+  UPCOMING
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
 enum PartnershipStatus {
   PENDING
   ACCEPTED
@@ -125,6 +133,7 @@ model Organisation {
   needs                 Need[]
   offers                Offer[]
   initiatedPartnerships Partnership[] @relation("PartnershipInitiator")
+  fundingOpportunities FundingOpportunity[]
 
   @@index([type])
   @@index([verificationStatus])
@@ -250,4 +259,33 @@ model PartnershipFulfilment {
   confirmer   User?       @relation("FulfilmentConfirmer", fields: [confirmedById], references: [id], onDelete: Restrict)
 
   @@index([partnershipId, status])
+}
+
+
+model FundingOpportunity {
+  id             String                    @id @default(uuid()) @db.Uuid
+  organisationId String                    @db.Uuid
+  title          String
+  description    String                    @db.Text
+  fundingType    String
+  category       String
+  amountMin      Decimal?                  @db.Decimal(16, 2)
+  amountMax      Decimal?                  @db.Decimal(16, 2)
+  currency       String                    @default("USD")
+  country        String?
+  eligibility    String?                   @db.Text
+  applicationUrl String?
+  sourceUrl      String?
+  deadline       DateTime?
+  startDate      DateTime?
+  status         FundingOpportunityStatus  @default(DRAFT)
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@index([status, deadline])
+  @@index([organisationId, status])
+  @@index([category])
+  @@index([country])
 }
