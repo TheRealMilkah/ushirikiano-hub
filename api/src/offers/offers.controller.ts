@@ -25,11 +25,11 @@ type AuthenticatedRequest = Request & {
 };
 
 @Controller()
-@UseGuards(JwtAuthGuard)
 export class OffersController {
   constructor(private readonly offersService: OffersService) {}
 
   @Post('organisations/:organisationId/offers')
+  @UseGuards(JwtAuthGuard)
   create(
     @Req() request: AuthenticatedRequest,
     @Param('organisationId') organisationId: string,
@@ -53,6 +53,7 @@ export class OffersController {
   }
 
   @Patch('offers/:id')
+  @UseGuards(JwtAuthGuard)
   update(
     @Req() request: AuthenticatedRequest,
     @Param('id') offerId: string,
@@ -66,6 +67,7 @@ export class OffersController {
   }
 
   @Patch('offers/:id/cancel')
+  @UseGuards(JwtAuthGuard)
   cancel(
     @Req() request: AuthenticatedRequest,
     @Param('id') offerId: string,

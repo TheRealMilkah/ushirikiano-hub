@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Param,
   Patch,
   Post,
@@ -27,6 +28,17 @@ export class PartnershipsController {
   constructor(
     private readonly partnershipsService: PartnershipsService,
   ) {}
+
+  @Get('organisations/:organisationId/partnerships')
+  findForOrganisation(
+    @Req() request: AuthenticatedRequest,
+    @Param('organisationId') organisationId: string,
+  ) {
+    return this.partnershipsService.findForOrganisation(
+      request.user.userId,
+      organisationId,
+    );
+  }
 
   @Post('organisations/:organisationId/needs/:needId/partnerships')
   create(

@@ -52,6 +52,39 @@ export class PartnershipsService {
     return membership;
   }
 
+  async findForOrganisation(userId: string, organisationId: string) {
+    await this.verifyOrganisationPermission(userId, organisationId);
+
+    return this.prisma.partnership.findMany({
+      where: {
+        OR: [
+          { need: { organisationId } },
+          { offer: { organisationId } },
+        ],
+      },
+      include: {
+        need: {
+          include: {
+            organisation: {
+              select: { id: true, name: true, country: true, verificationStatus: true },
+            },
+          },
+        },
+        offer: {
+          include: {
+            organisation: {
+              select: { id: true, name: true, country: true, verificationStatus: true },
+            },
+          },
+        },
+        requestedByOrganisation: {
+          select: { id: true, name: true, country: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async create(
     userId: string,
     needId: string,
