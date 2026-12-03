@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import './App.css'
 import AuthPage, { type AuthMode } from './AuthPage'
+import OrganisationDirectory from './OrganisationDirectory'
 
 const services = [
   {
@@ -54,6 +55,7 @@ const steps = [
 
 function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
+  const [showDirectory, setShowDirectory] = useState(false)
 
   function handleNavigation(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement
@@ -62,6 +64,13 @@ function App() {
     if (!anchor) return
 
     const href = anchor.getAttribute('href')
+
+    if (href === '#directory') {
+      event.preventDefault()
+      setShowDirectory(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
 
     if (href === '#login' || href === '#register') {
       event.preventDefault()
@@ -78,6 +87,8 @@ function App() {
           onModeChange={setAuthMode}
           onBack={() => setAuthMode(null)}
         />
+      ) : showDirectory ? (
+        <OrganisationDirectory onBack={() => setShowDirectory(false)} />
       ) : (
         <>
       <header className="site-header">
@@ -90,6 +101,7 @@ function App() {
 
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#home" className="nav-link active">Home</a>
+          <a href="#directory" className="nav-link">Organisations</a>
           <a href="#opportunities" className="nav-link">Opportunities</a>
           <a href="#how-it-works" className="nav-link">How it works</a>
           <a href="#about" className="nav-link">About</a>
