@@ -4,7 +4,7 @@ Ushirikiano Hub is a digital partnership and opportunity platform that connects 
 
 The project supports **UN Sustainable Development Goal 17: Partnerships for the Goals**.
 
-## Live Platform
+Live Platform
 
 - **Web application:** https://ushirikiano-hub.netlify.app/
 - **Backend API:** https://ushirikiano-hub.onrender.com
@@ -12,7 +12,7 @@ The project supports **UN Sustainable Development Goal 17: Partnerships for the 
 
 The frontend is hosted on Netlify, the API on Render, and the PostgreSQL database on Neon.
 
-## Core Features
+Core Features
 
 - Organisation registration, accounts and profiles.
 - Organisation directory and partner discovery.
@@ -24,7 +24,7 @@ The frontend is hosted on Netlify, the API on Render, and the PostgreSQL databas
 - Organisation verification and document review.
 - Administration dashboard for users, claims, partnerships, resources and verification.
 
-## Demonstration Workflow
+Demonstration Workflow
 
 The live application includes clearly labelled sample records:
 
@@ -35,7 +35,7 @@ The live application includes clearly labelled sample records:
 
 These sample organisations and listings are **demonstration data only**. They do not represent genuine procurement requests, donations, funding commitments or commercial agreements.
 
-## Technology Stack
+Technology Stack
 
 |Layer | Technologies |
 |---|---|
@@ -50,7 +50,7 @@ These sample organisations and listings are **demonstration data only**. They do
 | Backend deployment | Render |
 | Version control | Git and GitHub |
 
-## Repository Structure
+Repository Structure
 
 ```text
 ushirikiano-hub/
@@ -74,13 +74,13 @@ ushirikiano-hub/
     ├── src/
     └── public/
 
-## Related Projects
+Related Projects
 
 - FinAssist: https://github.com/ChaserFrank/FinAssist
 - AZ-900 Clarity Coach: https://github.com/TheRealMilkah/az-900-clarity-coach
 - Live demo: https://az-900-clarity-coach-0ro2.bolt.host/
 
-## Local Development
+Local Development
 
 Requirements: Node.js, npm and a Neon PostgreSQL database.
 
