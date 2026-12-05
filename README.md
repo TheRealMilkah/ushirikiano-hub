@@ -70,9 +70,11 @@ ushirikiano-hub/
 │       └── tenders/
 └── client/
     ├── public/
-    └── src/
     ├── src/
-    └── public/
+    ├── package.json
+    ├── package-lock.json
+    ├── index.html
+    └── vite.config.ts
 
 Related Projects
 
@@ -86,19 +88,23 @@ Requirements: Node.js, npm and a Neon PostgreSQL database.
 
 ### Backend
 
+```bash
 cd api
 npm install
 npx prisma generate
 npx prisma migrate deploy
 npm run start:dev
+```
 
 ### Frontend
 
 Open another terminal:
 
+```bash
 cd client
 npm install
 npm run dev
+```
 
 ## Environment Variables
 
@@ -110,6 +116,65 @@ JWT_SECRET="your_private_random_secret"
 PORT=3000
 
 Never commit `.env` or expose production credentials.
+
+## Application Screenshots
+
+### Landing Page
+
+![Ushirikiano Hub Landing Page](docs/screenshots/landing-page.png)
+
+### Organisation Dashboard
+
+![Ushirikiano Hub Organisation Dashboard](docs/screenshots/organisation-dashboard.png)
+
+### Organisation Directory
+
+![Ushirikiano Hub Organisation Directory](docs/screenshots/organisation-directory.png)
+
+### Needs and Offers Marketplace
+
+![Ushirikiano Hub Marketplace](docs/screenshots/marketplace.png)
+
+### Partnership Workflow
+![Accepted Partnership Workflow](docs/screenshots/partnership-accepted.png)
+
+### Administration Dashboard
+<!-- Add administration-dashboard screenshot here -->
+
+## Testing
+
+The backend uses Jest and Supertest for automated testing.
+
+### Unit Tests
+
+Run the unit tests:
+
+```bash
+cd api
+npm test -- --runInBand
+```
+
+The partnership service tests cover duplicate partnership request prevention and quantity validation against available needs and offers.
+
+### End-to-End Tests
+
+Run the end-to-end tests:
+
+```bash
+cd api
+npm run test:e2e -- --runInBand
+```
+
+The current E2E test verifies that the API health endpoint responds successfully. It does not yet test the complete partnership workflow.
+
+### Test Coverage
+
+Generate a test coverage report:
+
+```bash
+cd api
+npm run test:cov
+```
 
 ## Deployment
 
